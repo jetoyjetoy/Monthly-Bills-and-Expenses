@@ -1,0 +1,1554 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Expenses & Bills Tracker</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --green: #059669;
+      --green-bg: #d1fae5;
+      --green-text: #065f46;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --slate-bg: #e2e8f0;
+      --slate-text: #334155;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px 14px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input, button {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .control-select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: #047857; }
+
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .btn-danger-outline:hover { background: #fef2f2; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.highlight-prepare {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .kpi-card.highlight-today {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      grid-column: span 2;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-card.highlight-today {
+        grid-column: span 1;
+      }
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .kpi-card.highlight-prepare .kpi-label { color: #b45309; }
+    .kpi-card.highlight-today .kpi-label { color: #be123c; }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-primary { color: var(--primary); }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 125px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-paid { background: var(--green-bg); color: var(--green-text); }
+    .badge-overdue, .badge-today { background: var(--red-bg); color: var(--red-text); }
+    .badge-soon { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-upcoming { background: var(--slate-bg); color: var(--slate-text); }
+
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    /* Bill Rows */
+    .bill-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bill-item:last-child { border-bottom: none; }
+
+    .bill-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .bill-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .bill-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .bill-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .bill-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bill-amount {
+      font-weight: 800;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .date-paid-input {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Report Box */
+    .report-box {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border: 1px solid #fecdd3;
+    }
+
+    .report-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .report-stats { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .mini-stat .label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .mini-stat .val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lists */
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .list-row:last-child { border-bottom: none; }
+    .list-main { flex: 1; min-width: 160px; }
+    .list-title { font-weight: 700; color: var(--text); }
+    .list-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .list-amount { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .movement-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 380px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .toast.success { background: #065f46; }
+    .toast.error { background: #991b1b; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">₱</div>
+        <div>
+          <h1>Monthly Expenses &amp; Bills Tracker</h1>
+          <p>Google Sites &amp; Mobile-Ready Dashboard • December 2026</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="exportJsonBtn" type="button" class="btn btn-outline btn-sm">Export JSON</button>
+        <button id="importJsonBtn" type="button" class="btn btn-outline btn-sm">Import JSON</button>
+        <button id="resetDefaultBtn" type="button" class="btn btn-danger-outline btn-sm">Reset Default</button>
+        <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Monthly Income</div>
+        <div id="kpiIncome" class="kpi-value text-green">₱0.00</div>
+        <div id="kpiIncomeSub" class="kpi-sub">0 entries</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Outflows</div>
+        <div id="kpiOutflows" class="kpi-value text-red">₱0.00</div>
+        <div id="kpiOutflowsSub" class="kpi-sub">Bills Paid + Daily</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">
+          Net Profit / Loss
+          <span id="kpiNetBadge" class="badge badge-upcoming">EVEN</span>
+        </div>
+        <div id="kpiNet" class="kpi-value">₱0.00</div>
+        <div class="kpi-sub">Income − Outflows</div>
+      </div>
+
+      <div class="kpi-card highlight-prepare">
+        <div class="kpi-label">Cash to Prepare</div>
+        <div id="kpiPrepare" class="kpi-value text-amber">₱0.00</div>
+        <div id="kpiPrepareSub" class="kpi-sub">0 bills selected</div>
+      </div>
+
+      <div class="kpi-card highlight-today">
+        <div class="kpi-label">Today's Daily Expenses</div>
+        <div id="kpiTodayTotal" class="kpi-value text-red">₱0.00</div>
+        <div id="kpiTodaySub" class="kpi-sub">0 entries • 2026-12-21</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="bills" type="button">Monthly Bills</button>
+      <button class="tab-btn" data-tab="daily" type="button">Daily Expenses</button>
+      <button class="tab-btn" data-tab="income" type="button">Income Log</button>
+      <button class="tab-btn" data-tab="report" type="button">Daily Movement Report</button>
+    </nav>
+
+    <!-- TAB 1: MONTHLY BILLS -->
+    <section id="tab-bills" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">13 Recurring Monthly Bills</div>
+            <div class="card-subtitle">Check bills for next-day cash prep. Alert badges use 2026-12-21 as today.</div>
+          </div>
+          <button id="addBillBtn" type="button" class="btn btn-primary btn-sm">+ Add Bill</button>
+        </div>
+
+        <div class="summary-bar">
+          <span><strong>Cash to Prepare (Selected):</strong> <span id="billsSelectedTotal" class="text-amber">₱0.00</span></span>
+          <span id="billsStatusCounts" class="card-subtitle">0 Paid • 0 Pending</span>
+        </div>
+
+        <div id="billsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY EXPENSES -->
+    <section id="tab-daily" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log Daily Expense</div>
+            <div class="card-subtitle">Updates Today's Daily Expenses total and Daily Movement Report live.</div>
+          </div>
+        </div>
+
+        <form id="dailyForm">
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="dDate">Date</label>
+              <input id="dDate" type="date" value="2026-12-21" required />
+            </div>
+            <div class="field">
+              <label for="dCategory">Category</label>
+              <select id="dCategory">
+                <option>Groceries &amp; Food</option>
+                <option>Fuel &amp; Transport</option>
+                <option>Household</option>
+                <option>Maintenance</option>
+                <option>Personal &amp; Leisure</option>
+                <option>Business Supplies</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dMethod">Payment Method</label>
+              <select id="dMethod">
+                <option>Cash</option>
+                <option>GCash</option>
+                <option>Bank</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dDesc">Description</label>
+              <input id="dDesc" type="text" placeholder="e.g. Pamalengke, gasolina" required />
+            </div>
+            <div class="field">
+              <label for="dAmount">Amount (₱)</label>
+              <input id="dAmount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field">
+              <label for="dNotes">Notes (Optional)</label>
+              <input id="dNotes" type="text" placeholder="Optional note" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save Daily Expense</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Daily Expenses</div>
+            <div class="card-subtitle">All logged daily expenses this month.</div>
+          </div>
+        </div>
+        <div id="dailyList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INCOME LOG -->
+    <section id="tab-income" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Add Income Entry</div>
+            <div class="card-subtitle">Baseline business income of ₱189,000.00 is pre-populated.</div>
+          </div>
+        </div>
+
+        <form id="incomeForm">
+          <div class="form-grid cols-2">
+            <div class="field">
+              <label for="iDate">Date</label>
+              <input id="iDate" type="date" value="2026-12-21" required />
+            </div>
+            <div class="field">
+              <label for="iCategory">Category</label>
+              <select id="iCategory">
+                <option>Salary/Business</option>
+                <option>Freelance/Side Hustle</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="iSource">Source / Description</label>
+              <input id="iSource" type="text" placeholder="e.g. Wholesale / Store sales" required />
+            </div>
+            <div class="field">
+              <label for="iAmount">Amount (₱)</label>
+              <input id="iAmount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="iNotes">Notes (Optional)</label>
+              <input id="iNotes" type="text" placeholder="Optional note" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-green" style="width:100%;">Save Income Entry</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Income Log Entries</div>
+        </div>
+        <div id="incomeList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DAILY MOVEMENT REPORT -->
+    <section id="tab-report" class="tab-panel">
+      <div class="card report-box">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Daily Movement Report</div>
+            <div class="card-subtitle">Strictly filters Income (by Date), Bills Paid (by Date Paid), and Daily Expenses (by Date) for the selected date only.</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="reportDate" type="date" value="2026-12-21" class="control-select" aria-label="Filter report date" />
+            <button id="copyReportBtn" type="button" class="btn btn-dark btn-sm">Copy Daily Report</button>
+          </div>
+        </div>
+
+        <div class="report-stats">
+          <div class="mini-stat" style="border-color:#bbf7d0;">
+            <div class="label text-green">Total In</div>
+            <div id="repIn" class="val text-green">₱0.00</div>
+          </div>
+          <div class="mini-stat" style="border-color:#bfdbfe;">
+            <div class="label text-primary">Bills Paid</div>
+            <div id="repBillsPaid" class="val text-primary">₱0.00</div>
+          </div>
+          <div class="mini-stat" style="border-color:#fecdd3;">
+            <div class="label text-red">Daily Expenses</div>
+            <div id="repDaily" class="val text-red">₱0.00</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">Total Out</div>
+            <div id="repTotalOut" class="val text-red">₱0.00</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">Net Movement</div>
+            <div id="repNet" class="val">₱0.00</div>
+          </div>
+        </div>
+
+        <div class="summary-bar" style="background:#f8fafc;border-color:#e2e8f0;margin-bottom:10px;">
+          <span><strong>Total Movements:</strong> <span id="repCount">0</span></span>
+          <span><strong>Cash:</strong> <span id="repCash">₱0.00</span> • <strong>GCash:</strong> <span id="repGCash">₱0.00</span> • <strong>Bank:</strong> <span id="repBank">₱0.00</span></span>
+        </div>
+
+        <div id="reportList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add / Edit Bill Modal -->
+  <div id="billModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div id="billModalTitle" class="modal-title">Add Bill</div>
+      <form id="billForm">
+        <input id="bId" type="hidden" />
+        <div class="form-grid cols-2">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="bName">Bill Name</label>
+            <input id="bName" type="text" required placeholder="e.g. Electric Bill" />
+          </div>
+          <div class="field">
+            <label for="bCategory">Category</label>
+            <input id="bCategory" type="text" required placeholder="Utilities" />
+          </div>
+          <div class="field">
+            <label for="bDueDay">Due Day (1–31 or blank)</label>
+            <input id="bDueDay" type="number" min="1" max="31" placeholder="e.g. 21" />
+          </div>
+          <div class="field">
+            <label for="bExpected">Expected Amount (₱)</label>
+            <input id="bExpected" type="number" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="bActual">Actual Paid (₱)</label>
+            <input id="bActual" type="number" step="0.01" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="bStatus">Status</label>
+            <select id="bStatus">
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bDatePaid">Date Paid</label>
+            <input id="bDatePaid" type="date" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="deleteBillBtn" type="button" class="btn btn-danger-outline btn-sm hidden">Delete</button>
+          <button id="cancelBillModalBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mark Paid Modal -->
+  <div id="payModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Mark Bill as Paid</div>
+      <form id="payForm">
+        <input id="pBillId" type="hidden" />
+        <p id="pBillName" style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--primary);"></p>
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="pActualAmount">Actual Paid (₱)</label>
+            <input id="pActualAmount" type="number" step="0.01" min="0" required />
+          </div>
+          <div class="field">
+            <label for="pDatePaid">Date Paid</label>
+            <input id="pDatePaid" type="date" value="2026-12-21" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelPayModalBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-green btn-sm">Confirm Paid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'monthly_bills_expenses_app_v3';
+      const TODAY_DATE = '2026-12-21';
+      const TODAY_DAY = 21;
+
+      const DEFAULT_BILLS = [
+        { id: 'b1', name: 'SOCOTECO Electric Bill - Balay', category: 'Utilities', dueDay: 21, expected: 3374.78, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
+        { id: 'b2', name: 'SOCOTECO Electric Bill - Pwesto', category: 'Utilities', dueDay: 21, expected: 377.18, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
+        { id: 'b3', name: 'Internet / WiFi', category: 'Utilities', dueDay: 23, expected: 1000, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
+        { id: 'b4', name: 'Renta sa Balay', category: 'Rent / Housing', dueDay: 7, expected: 5000, actualPaid: 5000, status: 'Paid', datePaid: '2026-12-07', selected: false },
+        { id: 'b5', name: 'Ground Rental sa Pwesto', category: 'Rent / Business', dueDay: 20, expected: 2400, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
+        { id: 'b6', name: 'Lote', category: 'Property / Loan', dueDay: 12, expected: 6904, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
+        { id: 'b7', name: 'Tubig', category: 'Utilities', dueDay: 19, expected: 200, actualPaid: 200, status: 'Paid', datePaid: '2026-12-19', selected: false },
+        { id: 'b8', name: 'BDO Loan', category: 'Loan / Debt', dueDay: 31, expected: 65422.56, actualPaid: 0, status: 'Pending', datePaid: '', selected: false },
+        { id: 'b9', name: 'Credit Card', category: 'Credit Card / Debt', dueDay: 26, expected: 66441.44, actualPaid: 0, status: 'Pending', datePaid: '', selected: false },
+        { id: 'b10', name: 'Renta sa Pwesto sa Marbel', category: 'Rent / Business', dueDay: '', expected: 0, actualPaid: 0, status: 'Pending', datePaid: '', selected: false },
+        { id: 'b11', name: 'Insurance AXA', category: 'Utilities', dueDay: 21, expected: 2060, actualPaid: 0, status: 'Pending', datePaid: '', selected: false },
+        { id: 'b12', name: 'Freedom Life', category: 'Utilities', dueDay: 4, expected: 400, actualPaid: 400, status: 'Paid', datePaid: '2026-12-04', selected: false },
+        { id: 'b13', name: 'Medicine Mama', category: 'Utilities', dueDay: 4, expected: 2000, actualPaid: 2000, status: 'Paid', datePaid: '2026-12-04', selected: false }
+      ];
+
+      const DEFAULT_INCOME = [
+        { id: 'i1', date: '2026-12-01', source: 'Business / Wholesale Income', category: 'Salary/Business', amount: 189000.00, notes: 'Baseline monthly income' }
+      ];
+
+      function createDefaultState() {
+        return {
+          bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
+          dailyExpenses: [],
+          incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME))
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.bills) || !Array.isArray(parsed.dailyExpenses) || !Array.isArray(parsed.incomeLogs)) {
+            return createDefaultState();
+          }
+          return parsed;
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Unable to save to localStorage.', 'error');
+        }
+      }
+
+      function formatPHP(val) {
+        return '₱' + Number(val || 0).toLocaleString('en-PH', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getBillAlert(bill) {
+        if (bill.status === 'Paid') {
+          return { label: 'PAID', cls: 'badge-paid', rank: 5 };
+        }
+        if (bill.dueDay === '' || bill.dueDay === null || bill.dueDay === undefined) {
+          return { label: 'UPCOMING', cls: 'badge-upcoming', rank: 4 };
+        }
+        const diff = Number(bill.dueDay) - TODAY_DAY;
+        if (diff < 0) return { label: 'OVERDUE', cls: 'badge-overdue', rank: 0 };
+        if (diff === 0) return { label: 'DUE TODAY', cls: 'badge-today', rank: 1 };
+        if (diff <= 3) return { label: 'DUE IN 3 DAYS', cls: 'badge-soon', rank: 2 };
+        return { label: 'UPCOMING', cls: 'badge-upcoming', rank: 3 };
+      }
+
+      function showToast(msg, type) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function renderKPIs() {
+        const totalIncome = state.incomeLogs.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const billsPaid = state.bills
+          .filter(b => b.status === 'Paid')
+          .reduce((s, b) => s + Number(b.actualPaid || b.expected || 0), 0);
+        const totalDaily = state.dailyExpenses.reduce((s, d) => s + Number(d.amount || 0), 0);
+        const totalOutflows = billsPaid + totalDaily;
+        const net = totalIncome - totalOutflows;
+
+        const selectedBills = state.bills.filter(b => b.selected);
+        const cashToPrepare = selectedBills.reduce((s, b) => s + Number(b.expected || 0), 0);
+
+        const activeReportDate = document.getElementById('reportDate').value || TODAY_DATE;
+        const todayEntries = state.dailyExpenses.filter(d => d.date === activeReportDate);
+        const todayTotal = todayEntries.reduce((s, d) => s + Number(d.amount || 0), 0);
+
+        document.getElementById('kpiIncome').textContent = formatPHP(totalIncome);
+        document.getElementById('kpiIncomeSub').textContent = `${state.incomeLogs.length} entries`;
+
+        document.getElementById('kpiOutflows').textContent = formatPHP(totalOutflows);
+        document.getElementById('kpiOutflowsSub').textContent = `Paid ${formatPHP(billsPaid)} + Daily ${formatPHP(totalDaily)}`;
+
+        const netEl = document.getElementById('kpiNet');
+        const netBadge = document.getElementById('kpiNetBadge');
+        netEl.textContent = formatPHP(net);
+        if (net > 0) {
+          netEl.className = 'kpi-value text-green';
+          netBadge.textContent = 'PROFIT';
+          netBadge.className = 'badge badge-paid';
+        } else if (net < 0) {
+          netEl.className = 'kpi-value text-red';
+          netBadge.textContent = 'LOSS';
+          netBadge.className = 'badge badge-overdue';
+        } else {
+          netEl.className = 'kpi-value';
+          netBadge.textContent = 'EVEN';
+          netBadge.className = 'badge badge-upcoming';
+        }
+
+        document.getElementById('kpiPrepare').textContent = formatPHP(cashToPrepare);
+        document.getElementById('kpiPrepareSub').textContent = `${selectedBills.length} bills selected`;
+
+        document.getElementById('kpiTodayTotal').textContent = formatPHP(todayTotal);
+        document.getElementById('kpiTodaySub').textContent = `${todayEntries.length} entries • ${activeReportDate}`;
+      }
+
+      function renderBills() {
+        const listEl = document.getElementById('billsList');
+        const paidCount = state.bills.filter(b => b.status === 'Paid').length;
+        const pendingCount = state.bills.length - paidCount;
+        const selectedTotal = state.bills.filter(b => b.selected).reduce((s, b) => s + Number(b.expected || 0), 0);
+
+        document.getElementById('billsSelectedTotal').textContent = formatPHP(selectedTotal);
+        document.getElementById('billsStatusCounts').textContent = `${paidCount} Paid • ${pendingCount} Pending`;
+
+        if (!state.bills.length) {
+          listEl.innerHTML = '<div class="empty">No bills found. Click "+ Add Bill" to add one.</div>';
+          return;
+        }
+
+        const sorted = [...state.bills].sort((a, b) => {
+          const ra = getBillAlert(a).rank;
+          const rb = getBillAlert(b).rank;
+          if (ra !== rb) return ra - rb;
+          return (Number(a.dueDay) || 99) - (Number(b.dueDay) || 99);
+        });
+
+        listEl.innerHTML = sorted.map(b => {
+          const alert = getBillAlert(b);
+          const dueText = b.dueDay !== '' ? `Due Day ${Number(b.dueDay)}` : 'No fixed due day';
+          const displayAmt = b.status === 'Paid' ? (b.actualPaid || b.expected) : b.expected;
+          return `
+            <div class="bill-item">
+              <div class="bill-left">
+                <input class="bill-check" type="checkbox" ${b.selected ? 'checked' : ''} data-action="toggle-select" data-id="${escapeHtml(b.id)}" aria-label="Select ${escapeHtml(b.name)}" />
+                <div>
+                  <div class="bill-name-row">
+                    <span>${escapeHtml(b.name)}</span>
+                    <span class="badge ${alert.cls}">${alert.label}</span>
+                  </div>
+                  <div class="bill-meta">
+                    ${escapeHtml(b.category)} • ${dueText}
+                    ${b.status === 'Paid' && b.datePaid ? ` • Paid on ${escapeHtml(b.datePaid)}` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="bill-right">
+                <div class="bill-amount ${b.status === 'Paid' ? 'text-green' : ''}">${formatPHP(displayAmt)}</div>
+                ${b.status !== 'Paid'
+                  ? `<button type="button" class="btn btn-green btn-sm" data-action="open-pay" data-id="${escapeHtml(b.id)}">Mark Paid</button>`
+                  : `
+                    <input type="date" class="date-paid-input" value="${escapeHtml(b.datePaid || TODAY_DATE)}" data-action="edit-date-paid" data-id="${escapeHtml(b.id)}" aria-label="Edit Date Paid for ${escapeHtml(b.name)}" />
+                    <button type="button" class="btn btn-outline btn-sm" data-action="mark-pending" data-id="${escapeHtml(b.id)}">Unmark</button>
+                  `
+                }
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit-bill" data-id="${escapeHtml(b.id)}">Edit</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDaily() {
+        const listEl = document.getElementById('dailyList');
+        if (!state.dailyExpenses.length) {
+          listEl.innerHTML = '<div class="empty">No daily expenses logged yet. Use the form above to add one.</div>';
+          return;
+        }
+        const sorted = [...state.dailyExpenses].reverse();
+        listEl.innerHTML = sorted.map(e => `
+          <div class="list-row">
+            <div class="list-main">
+              <div class="list-title">${escapeHtml(e.desc)}</div>
+              <div class="list-meta">${escapeHtml(e.date)} • ${escapeHtml(e.category)} • ${escapeHtml(e.method)}${e.notes ? ' • ' + escapeHtml(e.notes) : ''}</div>
+            </div>
+            <div class="list-amount text-red">${formatPHP(e.amount)}</div>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-daily" data-id="${escapeHtml(e.id)}">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      function renderIncome() {
+        const listEl = document.getElementById('incomeList');
+        if (!state.incomeLogs.length) {
+          listEl.innerHTML = '<div class="empty">No income entries yet.</div>';
+          return;
+        }
+        const sorted = [...state.incomeLogs].reverse();
+        listEl.innerHTML = sorted.map(x => `
+          <div class="list-row">
+            <div class="list-main">
+              <div class="list-title">${escapeHtml(x.source)}</div>
+              <div class="list-meta">${escapeHtml(x.date)} • ${escapeHtml(x.category)}${x.notes ? ' • ' + escapeHtml(x.notes) : ''}</div>
+            </div>
+            <div class="list-amount text-green">${formatPHP(x.amount)}</div>
+            <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-income" data-id="${escapeHtml(x.id)}">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      function getMovementReportData() {
+        const selectedDate = document.getElementById('reportDate').value || TODAY_DATE;
+        const incomeEntries = state.incomeLogs.filter(x => x.date === selectedDate);
+        const billsPaidEntries = state.bills.filter(b => b.status === 'Paid' && b.datePaid === selectedDate);
+        const dailyEntries = state.dailyExpenses.filter(d => d.date === selectedDate);
+
+        const methods = { Cash: 0, GCash: 0, Bank: 0 };
+        let totalDaily = 0;
+        dailyEntries.forEach(e => {
+          const amt = Number(e.amount || 0);
+          totalDaily += amt;
+          if (methods[e.method] !== undefined) methods[e.method] += amt;
+          else methods.Cash += amt;
+        });
+
+        const totalIn = incomeEntries.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const totalBillsPaid = billsPaidEntries.reduce((s, b) => s + Number(b.actualPaid || b.expected || 0), 0);
+        const totalOut = totalBillsPaid + totalDaily;
+        const net = totalIn - totalOut;
+
+        return {
+          selectedDate,
+          incomeEntries,
+          billsPaidEntries,
+          dailyEntries,
+          methods,
+          totalIn,
+          totalBillsPaid,
+          totalDaily,
+          totalOut,
+          net
+        };
+      }
+
+      function renderReport() {
+        const r = getMovementReportData();
+        document.getElementById('repIn').textContent = formatPHP(r.totalIn);
+        document.getElementById('repBillsPaid').textContent = formatPHP(r.totalBillsPaid);
+        document.getElementById('repDaily').textContent = formatPHP(r.totalDaily);
+        document.getElementById('repTotalOut').textContent = formatPHP(r.totalOut);
+
+        const netEl = document.getElementById('repNet');
+        netEl.textContent = formatPHP(r.net);
+        netEl.className = 'val ' + (r.net >= 0 ? 'text-green' : 'text-red');
+
+        const totalCount = r.incomeEntries.length + r.billsPaidEntries.length + r.dailyEntries.length;
+        document.getElementById('repCount').textContent = String(totalCount);
+        document.getElementById('repCash').textContent = formatPHP(r.methods.Cash);
+        document.getElementById('repGCash').textContent = formatPHP(r.methods.GCash);
+        document.getElementById('repBank').textContent = formatPHP(r.methods.Bank);
+
+        const listEl = document.getElementById('reportList');
+        if (!totalCount) {
+          listEl.innerHTML = `<div class="empty">No movement recorded on ${escapeHtml(r.selectedDate)} (Income, Bills Paid, or Daily Expenses).</div>`;
+          return;
+        }
+
+        let html = '';
+        if (r.incomeEntries.length) {
+          html += `<div class="movement-group-title">Income (${r.incomeEntries.length})</div>`;
+          html += r.incomeEntries.map(x => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(x.source)}</div>
+                <div class="list-meta">${escapeHtml(x.date)} • ${escapeHtml(x.category)}</div>
+              </div>
+              <div class="list-amount text-green">+${formatPHP(x.amount)}</div>
+            </div>
+          `).join('');
+        }
+        if (r.billsPaidEntries.length) {
+          html += `<div class="movement-group-title">Bills Paid (${r.billsPaidEntries.length})</div>`;
+          html += r.billsPaidEntries.map(b => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(b.name)}</div>
+                <div class="list-meta">Date Paid: ${escapeHtml(b.datePaid)} • ${escapeHtml(b.category)}</div>
+              </div>
+              <div class="list-amount text-primary">-${formatPHP(b.actualPaid || b.expected)}</div>
+            </div>
+          `).join('');
+        }
+        if (r.dailyEntries.length) {
+          html += `<div class="movement-group-title">Daily Expenses (${r.dailyEntries.length})</div>`;
+          html += r.dailyEntries.map(e => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(e.desc)}</div>
+                <div class="list-meta">${escapeHtml(e.date)} • ${escapeHtml(e.category)} • ${escapeHtml(e.method)}</div>
+              </div>
+              <div class="list-amount text-red">-${formatPHP(e.amount)}</div>
+            </div>
+          `).join('');
+        }
+        listEl.innerHTML = html;
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderBills();
+        renderDaily();
+        renderIncome();
+        renderReport();
+      }
+
+      // Tab Switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const panel = document.getElementById('tab-' + btn.dataset.tab);
+          if (panel) panel.classList.add('active');
+        });
+      });
+
+      // Backup / Import / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `monthly-bills-backup-${TODAY_DATE}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON backup exported!', 'success');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.bills)) throw new Error('Invalid JSON');
+            state = {
+              bills: parsed.bills,
+              dailyExpenses: Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : [],
+              incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : []
+            };
+            saveState();
+            renderAll();
+            showToast('Data imported successfully!', 'success');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState();
+        document.getElementById('reportDate').value = TODAY_DATE;
+        renderAll();
+        showToast('Reset to default 13 bills & ₱189,000 income.', 'success');
+      });
+
+      // Bills Events
+      document.getElementById('billsList').addEventListener('change', (e) => {
+        const target = e.target;
+        const bill = state.bills.find(b => b.id === target.dataset.id);
+        if (!bill) return;
+
+        if (target.dataset.action === 'toggle-select') {
+          bill.selected = target.checked;
+          saveState();
+          renderAll();
+        } else if (target.dataset.action === 'edit-date-paid') {
+          bill.datePaid = target.value || TODAY_DATE;
+          saveState();
+          renderAll();
+          showToast(`Updated Date Paid for ${bill.name}.`, 'success');
+        }
+      });
+
+      document.getElementById('billsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const bill = state.bills.find(b => b.id === btn.dataset.id);
+        if (!bill) return;
+
+        if (btn.dataset.action === 'open-pay') {
+          openPayModal(bill);
+        } else if (btn.dataset.action === 'mark-pending') {
+          bill.status = 'Pending';
+          bill.actualPaid = 0;
+          bill.datePaid = '';
+          saveState();
+          renderAll();
+          showToast(`${bill.name} unmarked back to Pending.`);
+        } else if (btn.dataset.action === 'edit-bill') {
+          openBillModal(bill);
+        }
+      });
+
+      // Pay Modal
+      const payModal = document.getElementById('payModal');
+      function openPayModal(bill) {
+        document.getElementById('pBillId').value = bill.id;
+        document.getElementById('pBillName').textContent = bill.name;
+        document.getElementById('pActualAmount').value = bill.expected || 0;
+        document.getElementById('pDatePaid').value = bill.datePaid || TODAY_DATE;
+        payModal.classList.add('open');
+      }
+      function closePayModal() { payModal.classList.remove('open'); }
+      document.getElementById('cancelPayModalBtn').addEventListener('click', closePayModal);
+      payModal.addEventListener('click', (e) => { if (e.target === payModal) closePayModal(); });
+      document.getElementById('payForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const bill = state.bills.find(b => b.id === document.getElementById('pBillId').value);
+        if (!bill) return;
+        bill.status = 'Paid';
+        bill.actualPaid = Math.max(0, parseFloat(document.getElementById('pActualAmount').value) || 0);
+        bill.datePaid = document.getElementById('pDatePaid').value || TODAY_DATE;
+        bill.selected = false;
+        saveState();
+        closePayModal();
+        renderAll();
+        showToast(`${bill.name} marked Paid (${bill.datePaid})!`, 'success');
+      });
+
+      // Add / Edit Bill Modal
+      const billModal = document.getElementById('billModal');
+      function openBillModal(bill) {
+        document.getElementById('billModalTitle').textContent = bill ? 'Edit Bill' : 'Add Bill';
+        document.getElementById('bId').value = bill ? bill.id : '';
+        document.getElementById('bName').value = bill ? bill.name : '';
+        document.getElementById('bCategory').value = bill ? bill.category : 'Utilities';
+        document.getElementById('bDueDay').value = bill && bill.dueDay !== '' ? bill.dueDay : '';
+        document.getElementById('bExpected').value = bill ? bill.expected : '';
+        document.getElementById('bActual').value = bill ? bill.actualPaid : 0;
+        document.getElementById('bStatus').value = bill ? bill.status : 'Pending';
+        document.getElementById('bDatePaid').value = bill ? bill.datePaid : '';
+        document.getElementById('deleteBillBtn').classList.toggle('hidden', !bill);
+        billModal.classList.add('open');
+      }
+      function closeBillModal() { billModal.classList.remove('open'); }
+      document.getElementById('addBillBtn').addEventListener('click', () => openBillModal(null));
+      document.getElementById('cancelBillModalBtn').addEventListener('click', closeBillModal);
+      billModal.addEventListener('click', (e) => { if (e.target === billModal) closeBillModal(); });
+
+      document.getElementById('billForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('bId').value;
+        const dueRaw = document.getElementById('bDueDay').value.trim();
+        const payload = {
+          name: document.getElementById('bName').value.trim(),
+          category: document.getElementById('bCategory').value.trim() || 'Utilities',
+          dueDay: dueRaw === '' ? '' : Math.min(31, Math.max(1, parseInt(dueRaw, 10) || 1)),
+          expected: Math.max(0, parseFloat(document.getElementById('bExpected').value) || 0),
+          actualPaid: Math.max(0, parseFloat(document.getElementById('bActual').value) || 0),
+          status: document.getElementById('bStatus').value,
+          datePaid: document.getElementById('bDatePaid').value
+        };
+
+        if (id) {
+          const bill = state.bills.find(b => b.id === id);
+          if (bill) Object.assign(bill, payload);
+          showToast('Bill updated!', 'success');
+        } else {
+          state.bills.push({ id: 'b_' + Date.now(), ...payload, selected: false });
+          showToast('Bill added!', 'success');
+        }
+
+        saveState();
+        closeBillModal();
+        renderAll();
+      });
+
+      document.getElementById('deleteBillBtn').addEventListener('click', () => {
+        const id = document.getElementById('bId').value;
+        state.bills = state.bills.filter(b => b.id !== id);
+        saveState();
+        closeBillModal();
+        renderAll();
+        showToast('Bill deleted.', 'success');
+      });
+
+      // Daily Expense Form
+      document.getElementById('dailyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('dDate').value || TODAY_DATE;
+        state.dailyExpenses.push({
+          id: 'd_' + Date.now(),
+          date,
+          category: document.getElementById('dCategory').value,
+          desc: document.getElementById('dDesc').value.trim(),
+          amount: Math.max(0, parseFloat(document.getElementById('dAmount').value) || 0),
+          method: document.getElementById('dMethod').value,
+          notes: document.getElementById('dNotes').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('dDate').value = TODAY_DATE;
+        document.getElementById('reportDate').value = date;
+        renderAll();
+        showToast('Daily expense saved!', 'success');
+      });
+
+      document.getElementById('dailyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete-daily"]');
+        if (!btn) return;
+        state.dailyExpenses = state.dailyExpenses.filter(d => d.id !== btn.dataset.id);
+        saveState();
+        renderAll();
+        showToast('Expense deleted.');
+      });
+
+      // Income Form
+      document.getElementById('incomeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.incomeLogs.push({
+          id: 'i_' + Date.now(),
+          date: document.getElementById('iDate').value || TODAY_DATE,
+          source: document.getElementById('iSource').value.trim(),
+          category: document.getElementById('iCategory').value,
+          amount: Math.max(0, parseFloat(document.getElementById('iAmount').value) || 0),
+          notes: document.getElementById('iNotes').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('iDate').value = TODAY_DATE;
+        renderAll();
+        showToast('Income entry saved!', 'success');
+      });
+
+      document.getElementById('incomeList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete-income"]');
+        if (!btn) return;
+        state.incomeLogs = state.incomeLogs.filter(x => x.id !== btn.dataset.id);
+        saveState();
+        renderAll();
+        showToast('Income entry deleted.');
+      });
+
+      // Daily Movement Report
+      document.getElementById('reportDate').addEventListener('change', () => {
+        renderKPIs();
+        renderReport();
+      });
+
+      document.getElementById('copyReportBtn').addEventListener('click', () => {
+        const r = getMovementReportData();
+        const lines = [
+          `Daily Movement Report (${r.selectedDate})`,
+          `Total In: ${formatPHP(r.totalIn)} (${r.incomeEntries.length})`,
+          `Bills Paid: ${formatPHP(r.totalBillsPaid)} (${r.billsPaidEntries.length})`,
+          `Daily Expenses: ${formatPHP(r.totalDaily)} (${r.dailyEntries.length})`,
+          `Total Out: ${formatPHP(r.totalOut)}`,
+          `Net Day Movement: ${formatPHP(r.net)}`,
+          `Cash: ${formatPHP(r.methods.Cash)} | GCash: ${formatPHP(r.methods.GCash)} | Bank: ${formatPHP(r.methods.Bank)}`
+        ];
+        if (r.incomeEntries.length) {
+          lines.push('', 'Income:');
+          r.incomeEntries.forEach(x => lines.push(`+ ${x.source}: ${formatPHP(x.amount)}`));
+        }
+        if (r.billsPaidEntries.length) {
+          lines.push('', 'Bills Paid:');
+          r.billsPaidEntries.forEach(b => lines.push(`- ${b.name} (Paid ${b.datePaid}): ${formatPHP(b.actualPaid || b.expected)}`));
+        }
+        if (r.dailyEntries.length) {
+          lines.push('', 'Daily Expenses:');
+          r.dailyEntries.forEach(e => lines.push(`- ${e.desc} [${e.method}]: ${formatPHP(e.amount)}`));
+        }
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Daily report copied to clipboard!', 'success');
+        } catch (err) {
+          showToast('Could not copy automatically.', 'error');
+        }
+        ta.remove();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
