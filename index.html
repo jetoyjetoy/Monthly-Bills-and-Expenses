@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -328,6 +327,28 @@
     .badge-soon { background: var(--amber-bg); color: var(--amber-text); }
     .badge-upcoming { background: var(--slate-bg); color: var(--slate-text); }
 
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .filter-bar input {
+      flex: 1;
+      min-width: 180px;
+    }
+
     /* Summary Bar */
     .summary-bar {
       display: flex;
@@ -499,9 +520,10 @@
     }
 
     .list-row:last-child { border-bottom: none; }
-    .list-main { flex: 1; min-width: 160px; }
+    .list-main { flex: 1; min-width: 150px; }
     .list-title { font-weight: 700; color: var(--text); }
     .list-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .list-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .list-amount { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .movement-group-title {
@@ -602,7 +624,7 @@
         <div class="brand-icon">₱</div>
         <div>
           <h1>Monthly Expenses &amp; Bills Tracker</h1>
-          <p>Google Sites &amp; Mobile-Ready Dashboard • December 2026</p>
+          <p id="headerSubtitle">Google Sites &amp; Mobile-Ready Dashboard</p>
         </div>
       </div>
 
@@ -646,7 +668,7 @@
       <div class="kpi-card highlight-today">
         <div class="kpi-label">Today's Daily Expenses</div>
         <div id="kpiTodayTotal" class="kpi-value text-red">₱0.00</div>
-        <div id="kpiTodaySub" class="kpi-sub">0 entries • 2026-12-21</div>
+        <div id="kpiTodaySub" class="kpi-sub">0 entries</div>
       </div>
     </section>
 
@@ -663,10 +685,23 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">13 Recurring Monthly Bills</div>
-            <div class="card-subtitle">Check bills for next-day cash prep. Alert badges use 2026-12-21 as today.</div>
+            <div class="card-title">Recurring Monthly Bills</div>
+            <div id="billsSubtitle" class="card-subtitle">Check bills for next-day cash prep. Alert badges use today's date automatically.</div>
           </div>
-          <button id="addBillBtn" type="button" class="btn btn-primary btn-sm">+ Add Bill</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="selectAllPendingBtn" type="button" class="btn btn-outline btn-sm">Select Pending</button>
+            <button id="clearSelectionBtn" type="button" class="btn btn-outline btn-sm">Clear Checks</button>
+            <button id="addBillBtn" type="button" class="btn btn-primary btn-sm">+ Add Bill</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input id="billSearch" type="search" placeholder="Search bill name or category..." />
+          <select id="billStatusFilter" aria-label="Filter bills by status">
+            <option value="all">All Status</option>
+            <option value="Pending">Pending Only</option>
+            <option value="Paid">Paid Only</option>
+          </select>
         </div>
 
         <div class="summary-bar">
@@ -692,7 +727,7 @@
           <div class="form-grid cols-3">
             <div class="field">
               <label for="dDate">Date</label>
-              <input id="dDate" type="date" value="2026-12-21" required />
+              <input id="dDate" type="date" required />
             </div>
             <div class="field">
               <label for="dCategory">Category</label>
@@ -740,6 +775,15 @@
             <div class="card-subtitle">All logged daily expenses this month.</div>
           </div>
         </div>
+        <div class="filter-bar">
+          <input id="dailySearch" type="search" placeholder="Search description, category, or notes..." />
+          <select id="dailyMethodFilter" aria-label="Filter expenses by method">
+            <option value="all">All Methods</option>
+            <option value="Cash">Cash</option>
+            <option value="GCash">GCash</option>
+            <option value="Bank">Bank</option>
+          </select>
+        </div>
         <div id="dailyList"></div>
       </div>
     </section>
@@ -758,7 +802,7 @@
           <div class="form-grid cols-2">
             <div class="field">
               <label for="iDate">Date</label>
-              <input id="iDate" type="date" value="2026-12-21" required />
+              <input id="iDate" type="date" required />
             </div>
             <div class="field">
               <label for="iCategory">Category</label>
@@ -804,7 +848,7 @@
             <div class="card-subtitle">Strictly filters Income (by Date), Bills Paid (by Date Paid), and Daily Expenses (by Date) for the selected date only.</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <input id="reportDate" type="date" value="2026-12-21" class="control-select" aria-label="Filter report date" />
+            <input id="reportDate" type="date" class="control-select" aria-label="Filter report date" />
             <button id="copyReportBtn" type="button" class="btn btn-dark btn-sm">Copy Daily Report</button>
           </div>
         </div>
@@ -904,12 +948,104 @@
           </div>
           <div class="field">
             <label for="pDatePaid">Date Paid</label>
-            <input id="pDatePaid" type="date" value="2026-12-21" required />
+            <input id="pDatePaid" type="date" required />
           </div>
         </div>
         <div class="modal-actions">
           <button id="cancelPayModalBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
           <button type="submit" class="btn btn-green btn-sm">Confirm Paid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Daily Expense Modal -->
+  <div id="dailyEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit Daily Expense</div>
+      <form id="dailyEditForm">
+        <input id="edId" type="hidden" />
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="edDate">Date</label>
+            <input id="edDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="edCategory">Category</label>
+            <select id="edCategory">
+              <option>Groceries &amp; Food</option>
+              <option>Fuel &amp; Transport</option>
+              <option>Household</option>
+              <option>Maintenance</option>
+              <option>Personal &amp; Leisure</option>
+              <option>Business Supplies</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="edDesc">Description</label>
+            <input id="edDesc" type="text" required />
+          </div>
+          <div class="field">
+            <label for="edAmount">Amount (₱)</label>
+            <input id="edAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div class="field">
+            <label for="edMethod">Method</label>
+            <select id="edMethod">
+              <option>Cash</option>
+              <option>GCash</option>
+              <option>Bank</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="edNotes">Notes</label>
+            <input id="edNotes" type="text" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelDailyEditBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Income Modal -->
+  <div id="incomeEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit Income Entry</div>
+      <form id="incomeEditForm">
+        <input id="eiId" type="hidden" />
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="eiDate">Date</label>
+            <input id="eiDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="eiCategory">Category</label>
+            <select id="eiCategory">
+              <option>Salary/Business</option>
+              <option>Freelance/Side Hustle</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="eiSource">Source / Description</label>
+            <input id="eiSource" type="text" required />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="eiAmount">Amount (₱)</label>
+            <input id="eiAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="eiNotes">Notes</label>
+            <input id="eiNotes" type="text" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelIncomeEditBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-green btn-sm">Update Income</button>
         </div>
       </form>
     </div>
@@ -923,8 +1059,18 @@
       'use strict';
 
       const STORAGE_KEY = 'monthly_bills_expenses_app_v3';
-      const TODAY_DATE = '2026-12-21';
-      const TODAY_DAY = 21;
+
+      function getLocalToday() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      const TODAY_DATE = getLocalToday();
+      const TODAY_DAY = new Date().getDate();
+      const MONTH_LABEL = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
       const DEFAULT_BILLS = [
         { id: 'b1', name: 'SOCOTECO Electric Bill - Balay', category: 'Utilities', dueDay: 21, expected: 3374.78, actualPaid: 0, status: 'Pending', datePaid: '', selected: true },
@@ -955,6 +1101,14 @@
       }
 
       let state = loadState();
+
+      // Set dynamic date defaults
+      document.getElementById('headerSubtitle').textContent = `Google Sites & Mobile-Ready Dashboard • ${MONTH_LABEL}`;
+      document.getElementById('billsSubtitle').textContent = `Check bills for next-day cash prep. Alert badges use ${TODAY_DATE} as today.`;
+      document.getElementById('dDate').value = TODAY_DATE;
+      document.getElementById('iDate').value = TODAY_DATE;
+      document.getElementById('reportDate').value = TODAY_DATE;
+      document.getElementById('pDatePaid').value = TODAY_DATE;
 
       function loadState() {
         try {
@@ -1072,12 +1226,21 @@
         document.getElementById('billsSelectedTotal').textContent = formatPHP(selectedTotal);
         document.getElementById('billsStatusCounts').textContent = `${paidCount} Paid • ${pendingCount} Pending`;
 
-        if (!state.bills.length) {
-          listEl.innerHTML = '<div class="empty">No bills found. Click "+ Add Bill" to add one.</div>';
+        const query = document.getElementById('billSearch').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('billStatusFilter').value;
+
+        const filtered = state.bills.filter(b => {
+          const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+          const matchQuery = !query || b.name.toLowerCase().includes(query) || b.category.toLowerCase().includes(query);
+          return matchStatus && matchQuery;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty">No matching bills found.</div>';
           return;
         }
 
-        const sorted = [...state.bills].sort((a, b) => {
+        const sorted = [...filtered].sort((a, b) => {
           const ra = getBillAlert(a).rank;
           const rb = getBillAlert(b).rank;
           if (ra !== rb) return ra - rb;
@@ -1121,19 +1284,34 @@
 
       function renderDaily() {
         const listEl = document.getElementById('dailyList');
-        if (!state.dailyExpenses.length) {
-          listEl.innerHTML = '<div class="empty">No daily expenses logged yet. Use the form above to add one.</div>';
+        const query = document.getElementById('dailySearch').value.trim().toLowerCase();
+        const methodFilter = document.getElementById('dailyMethodFilter').value;
+
+        const filtered = state.dailyExpenses.filter(e => {
+          const matchMethod = methodFilter === 'all' || e.method === methodFilter;
+          const matchQuery = !query ||
+            e.desc.toLowerCase().includes(query) ||
+            e.category.toLowerCase().includes(query) ||
+            (e.notes && e.notes.toLowerCase().includes(query));
+          return matchMethod && matchQuery;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty">No matching daily expenses logged yet.</div>';
           return;
         }
-        const sorted = [...state.dailyExpenses].reverse();
+        const sorted = [...filtered].reverse();
         listEl.innerHTML = sorted.map(e => `
           <div class="list-row">
             <div class="list-main">
               <div class="list-title">${escapeHtml(e.desc)}</div>
               <div class="list-meta">${escapeHtml(e.date)} • ${escapeHtml(e.category)} • ${escapeHtml(e.method)}${e.notes ? ' • ' + escapeHtml(e.notes) : ''}</div>
             </div>
-            <div class="list-amount text-red">${formatPHP(e.amount)}</div>
-            <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-daily" data-id="${escapeHtml(e.id)}">Delete</button>
+            <div class="list-actions">
+              <div class="list-amount text-red">${formatPHP(e.amount)}</div>
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit-daily" data-id="${escapeHtml(e.id)}">Edit</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-daily" data-id="${escapeHtml(e.id)}">Delete</button>
+            </div>
           </div>
         `).join('');
       }
@@ -1151,8 +1329,11 @@
               <div class="list-title">${escapeHtml(x.source)}</div>
               <div class="list-meta">${escapeHtml(x.date)} • ${escapeHtml(x.category)}${x.notes ? ' • ' + escapeHtml(x.notes) : ''}</div>
             </div>
-            <div class="list-amount text-green">${formatPHP(x.amount)}</div>
-            <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-income" data-id="${escapeHtml(x.id)}">Delete</button>
+            <div class="list-actions">
+              <div class="list-amount text-green">${formatPHP(x.amount)}</div>
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit-income" data-id="${escapeHtml(x.id)}">Edit</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-income" data-id="${escapeHtml(x.id)}">Delete</button>
+            </div>
           </div>
         `).join('');
       }
@@ -1271,6 +1452,26 @@
           const panel = document.getElementById('tab-' + btn.dataset.tab);
           if (panel) panel.classList.add('active');
         });
+      });
+
+      // Filters & Bulk Selection
+      document.getElementById('billSearch').addEventListener('input', renderBills);
+      document.getElementById('billStatusFilter').addEventListener('change', renderBills);
+      document.getElementById('dailySearch').addEventListener('input', renderDaily);
+      document.getElementById('dailyMethodFilter').addEventListener('change', renderDaily);
+
+      document.getElementById('selectAllPendingBtn').addEventListener('click', () => {
+        state.bills.forEach(b => { if (b.status === 'Pending') b.selected = true; });
+        saveState();
+        renderAll();
+        showToast('All pending bills selected.');
+      });
+
+      document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        state.bills.forEach(b => { b.selected = false; });
+        saveState();
+        renderAll();
+        showToast('Selection cleared.');
       });
 
       // Backup / Import / Reset
@@ -1444,7 +1645,7 @@
         showToast('Bill deleted.', 'success');
       });
 
-      // Daily Expense Form
+      // Daily Expense Form & Edit Modal
       document.getElementById('dailyForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const date = document.getElementById('dDate').value || TODAY_DATE;
@@ -1465,16 +1666,53 @@
         showToast('Daily expense saved!', 'success');
       });
 
-      document.getElementById('dailyList').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action="delete-daily"]');
-        if (!btn) return;
-        state.dailyExpenses = state.dailyExpenses.filter(d => d.id !== btn.dataset.id);
+      const dailyEditModal = document.getElementById('dailyEditModal');
+      function openDailyEditModal(item) {
+        document.getElementById('edId').value = item.id;
+        document.getElementById('edDate').value = item.date;
+        document.getElementById('edCategory').value = item.category;
+        document.getElementById('edDesc').value = item.desc;
+        document.getElementById('edAmount').value = item.amount;
+        document.getElementById('edMethod').value = item.method;
+        document.getElementById('edNotes').value = item.notes || '';
+        dailyEditModal.classList.add('open');
+      }
+      function closeDailyEditModal() { dailyEditModal.classList.remove('open'); }
+      document.getElementById('cancelDailyEditBtn').addEventListener('click', closeDailyEditModal);
+      dailyEditModal.addEventListener('click', (e) => { if (e.target === dailyEditModal) closeDailyEditModal(); });
+
+      document.getElementById('dailyEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = state.dailyExpenses.find(d => d.id === document.getElementById('edId').value);
+        if (!item) return;
+        item.date = document.getElementById('edDate').value || TODAY_DATE;
+        item.category = document.getElementById('edCategory').value;
+        item.desc = document.getElementById('edDesc').value.trim();
+        item.amount = Math.max(0, parseFloat(document.getElementById('edAmount').value) || 0);
+        item.method = document.getElementById('edMethod').value;
+        item.notes = document.getElementById('edNotes').value.trim();
         saveState();
+        closeDailyEditModal();
         renderAll();
-        showToast('Expense deleted.');
+        showToast('Expense updated!', 'success');
       });
 
-      // Income Form
+      document.getElementById('dailyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit-daily') {
+          const item = state.dailyExpenses.find(d => d.id === id);
+          if (item) openDailyEditModal(item);
+        } else if (btn.dataset.action === 'delete-daily') {
+          state.dailyExpenses = state.dailyExpenses.filter(d => d.id !== id);
+          saveState();
+          renderAll();
+          showToast('Expense deleted.');
+        }
+      });
+
+      // Income Form & Edit Modal
       document.getElementById('incomeForm').addEventListener('submit', (e) => {
         e.preventDefault();
         state.incomeLogs.push({
@@ -1492,13 +1730,48 @@
         showToast('Income entry saved!', 'success');
       });
 
-      document.getElementById('incomeList').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-action="delete-income"]');
-        if (!btn) return;
-        state.incomeLogs = state.incomeLogs.filter(x => x.id !== btn.dataset.id);
+      const incomeEditModal = document.getElementById('incomeEditModal');
+      function openIncomeEditModal(item) {
+        document.getElementById('eiId').value = item.id;
+        document.getElementById('eiDate').value = item.date;
+        document.getElementById('eiCategory').value = item.category;
+        document.getElementById('eiSource').value = item.source;
+        document.getElementById('eiAmount').value = item.amount;
+        document.getElementById('eiNotes').value = item.notes || '';
+        incomeEditModal.classList.add('open');
+      }
+      function closeIncomeEditModal() { incomeEditModal.classList.remove('open'); }
+      document.getElementById('cancelIncomeEditBtn').addEventListener('click', closeIncomeEditModal);
+      incomeEditModal.addEventListener('click', (e) => { if (e.target === incomeEditModal) closeIncomeEditModal(); });
+
+      document.getElementById('incomeEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const item = state.incomeLogs.find(x => x.id === document.getElementById('eiId').value);
+        if (!item) return;
+        item.date = document.getElementById('eiDate').value || TODAY_DATE;
+        item.category = document.getElementById('eiCategory').value;
+        item.source = document.getElementById('eiSource').value.trim();
+        item.amount = Math.max(0, parseFloat(document.getElementById('eiAmount').value) || 0);
+        item.notes = document.getElementById('eiNotes').value.trim();
         saveState();
+        closeIncomeEditModal();
         renderAll();
-        showToast('Income entry deleted.');
+        showToast('Income updated!', 'success');
+      });
+
+      document.getElementById('incomeList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit-income') {
+          const item = state.incomeLogs.find(x => x.id === id);
+          if (item) openIncomeEditModal(item);
+        } else if (btn.dataset.action === 'delete-income') {
+          state.incomeLogs = state.incomeLogs.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Income entry deleted.');
+        }
       });
 
       // Daily Movement Report
