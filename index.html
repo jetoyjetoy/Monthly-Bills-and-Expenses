@@ -102,7 +102,7 @@
       gap: 8px;
     }
 
-    select, input, button {
+    select, input, button, textarea {
       font-family: inherit;
       font-size: 13px;
     }
@@ -160,6 +160,42 @@
       padding: 5px 10px;
       font-size: 12px;
       border-radius: 7px;
+    }
+
+    /* Reminder Note Banner */
+    .reminder-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reminder-left {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .reminder-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #b45309;
+      margin-bottom: 3px;
+    }
+
+    .reminder-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #78350f;
+      white-space: pre-wrap;
     }
 
     /* KPI Grid */
@@ -253,7 +289,7 @@
 
     .tab-btn {
       flex: 1;
-      min-width: 125px;
+      min-width: 115px;
       padding: 9px 12px;
       border: none;
       border-radius: 8px;
@@ -279,7 +315,20 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Cards */
+    /* Cards & Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .dash-grid {
+        grid-template-columns: 1.25fr 1fr;
+      }
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -288,6 +337,8 @@
       box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
+
+    .dash-grid .card { margin-bottom: 0; }
 
     .card-header {
       display: flex;
@@ -307,6 +358,131 @@
     .card-subtitle {
       font-size: 12px;
       color: var(--muted);
+    }
+
+    /* Progress Bars */
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--slate-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .fill-green { background: var(--green); }
+    .fill-red { background: var(--red); }
+    .fill-primary { background: var(--primary); }
+    .fill-amber { background: var(--amber); }
+
+    /* 7-Day Movement Chart */
+    .chart-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 150px;
+      padding: 12px 4px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 108px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .bar {
+      width: 11px;
+      border-radius: 4px 4px 0 0;
+      min-height: 2px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-in { background: var(--green); }
+    .bar-out { background: var(--red); }
+
+    .chart-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* Method Tiles */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .method-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .method-tile .m-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .method-tile .m-val {
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Badges */
@@ -455,7 +631,7 @@
       margin-bottom: 4px;
     }
 
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       width: 100%;
       padding: 9px 10px;
       border: 1px solid var(--border);
@@ -465,7 +641,7 @@
       outline: none;
     }
 
-    .field input:focus, .field select:focus {
+    .field input:focus, .field select:focus, .field textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
@@ -636,6 +812,15 @@
       </div>
     </header>
 
+    <!-- Personal Reminder Note Banner -->
+    <section class="reminder-banner">
+      <div class="reminder-left">
+        <div class="reminder-label">Reminder Note</div>
+        <div id="reminderDisplay" class="reminder-text">I-check ang overdue bills, i-update ang daily expenses, ug andama ang cash prep kada buntag.</div>
+      </div>
+      <button id="editReminderBtn" type="button" class="btn btn-outline btn-sm">Edit Note</button>
+    </section>
+
     <!-- Top KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card">
@@ -674,14 +859,104 @@
 
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="bills" type="button">Monthly Bills</button>
+      <button class="tab-btn active" data-tab="dashboard" type="button">Movements Dashboard</button>
+      <button class="tab-btn" data-tab="bills" type="button">Monthly Bills</button>
       <button class="tab-btn" data-tab="daily" type="button">Daily Expenses</button>
       <button class="tab-btn" data-tab="income" type="button">Income Log</button>
-      <button class="tab-btn" data-tab="report" type="button">Daily Movement Report</button>
+      <button class="tab-btn" data-tab="report" type="button">Daily Report</button>
     </nav>
 
+    <!-- TAB 0: MOVEMENTS DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">7-Day Cashflow Movement</div>
+              <div class="card-subtitle">Daily Money In vs. Out (Bills Paid + Expenses)</div>
+            </div>
+          </div>
+          <div id="dashChart" class="chart-wrap"></div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--green);"></span>Money In</span>
+            <span><span class="legend-dot" style="background:var(--red);"></span>Money Out</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Progress</div>
+              <div class="card-subtitle">Bills completion &amp; spending ratio</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Bills Paid Progress</span>
+              <span id="dashBillsPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="dashBillsBar" class="progress-fill fill-primary" style="width:0%;"></div>
+            </div>
+            <div id="dashBillsMeta" class="kpi-sub">0 of 0 bills paid</div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Outflows vs. Income</span>
+              <span id="dashSpendPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="dashSpendBar" class="progress-fill fill-green" style="width:0%;"></div>
+            </div>
+            <div id="dashSpendMeta" class="kpi-sub">₱0.00 / ₱0.00</div>
+          </div>
+
+          <div class="method-grid">
+            <div class="method-tile">
+              <div class="m-label">Cash</div>
+              <div id="dashCash" class="m-val">₱0.00</div>
+            </div>
+            <div class="method-tile">
+              <div class="m-label">GCash</div>
+              <div id="dashGCash" class="m-val">₱0.00</div>
+            </div>
+            <div class="method-tile">
+              <div class="m-label">Bank</div>
+              <div id="dashBank" class="m-val">₱0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Priority Bills Alerts</div>
+              <div class="card-subtitle">Overdue, Due Today, and Due in 3 Days</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-goto-tab="bills">View All Bills</button>
+          </div>
+          <div id="dashPriorityBills"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Movements</div>
+              <div class="card-subtitle">Latest Income, Bills Paid &amp; Daily Expenses</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-goto-tab="report">Full Report</button>
+          </div>
+          <div id="dashRecentMovements"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 1: MONTHLY BILLS -->
-    <section id="tab-bills" class="tab-panel active">
+    <section id="tab-bills" class="tab-panel">
       <div class="card">
         <div class="card-header">
           <div>
@@ -719,7 +994,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Log Daily Expense</div>
-            <div class="card-subtitle">Updates Today's Daily Expenses total and Daily Movement Report live.</div>
+            <div class="card-subtitle">Updates Today's Daily Expenses total and Movements Dashboard live.</div>
           </div>
         </div>
 
@@ -884,6 +1159,23 @@
         <div id="reportList"></div>
       </div>
     </section>
+  </div>
+
+  <!-- Reminder Modal -->
+  <div id="reminderModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit Reminder Note</div>
+      <form id="reminderForm">
+        <div class="field">
+          <label for="reminderInput">Note</label>
+          <textarea id="reminderInput" rows="4" placeholder="I-type imong reminder diri..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelReminderBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Add / Edit Bill Modal -->
@@ -1059,6 +1351,7 @@
       'use strict';
 
       const STORAGE_KEY = 'monthly_bills_expenses_app_v3';
+      const DEFAULT_REMINDER = 'I-check ang overdue bills, i-update ang daily expenses, ug andama ang cash prep kada buntag.';
 
       function getLocalToday() {
         const now = new Date();
@@ -1096,7 +1389,8 @@
         return {
           bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
           dailyExpenses: [],
-          incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME))
+          incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME)),
+          reminderNote: DEFAULT_REMINDER
         };
       }
 
@@ -1117,6 +1411,9 @@
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.bills) || !Array.isArray(parsed.dailyExpenses) || !Array.isArray(parsed.incomeLogs)) {
             return createDefaultState();
+          }
+          if (typeof parsed.reminderNote !== 'string') {
+            parsed.reminderNote = DEFAULT_REMINDER;
           }
           return parsed;
         } catch (err) {
@@ -1171,7 +1468,18 @@
         setTimeout(() => el.remove(), 2600);
       }
 
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === 'tab-' + tabName);
+        });
+      }
+
       function renderKPIs() {
+        document.getElementById('reminderDisplay').textContent = state.reminderNote || DEFAULT_REMINDER;
+
         const totalIncome = state.incomeLogs.reduce((s, x) => s + Number(x.amount || 0), 0);
         const billsPaid = state.bills
           .filter(b => b.status === 'Paid')
@@ -1215,6 +1523,113 @@
 
         document.getElementById('kpiTodayTotal').textContent = formatPHP(todayTotal);
         document.getElementById('kpiTodaySub').textContent = `${todayEntries.length} entries • ${activeReportDate}`;
+      }
+
+      function renderDashboard() {
+        // 7-day movement chart
+        const days = [];
+        const base = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(base);
+          d.setDate(base.getDate() - i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const inAmt = state.incomeLogs.filter(x => x.date === iso).reduce((s, x) => s + Number(x.amount || 0), 0);
+          const billsAmt = state.bills.filter(b => b.status === 'Paid' && b.datePaid === iso).reduce((s, b) => s + Number(b.actualPaid || b.expected || 0), 0);
+          const dailyAmt = state.dailyExpenses.filter(e => e.date === iso).reduce((s, e) => s + Number(e.amount || 0), 0);
+          days.push({ iso, label, inAmt, outAmt: billsAmt + dailyAmt });
+        }
+
+        const maxVal = Math.max(100, ...days.map(d => Math.max(d.inAmt, d.outAmt)));
+        document.getElementById('dashChart').innerHTML = days.map(d => {
+          const inH = Math.round((d.inAmt / maxVal) * 100);
+          const outH = Math.round((d.outAmt / maxVal) * 100);
+          return `
+            <div class="chart-col" title="${escapeHtml(d.iso)} | In: ${formatPHP(d.inAmt)} | Out: ${formatPHP(d.outAmt)}">
+              <div class="chart-bars">
+                <div class="bar bar-in" style="height:${d.inAmt > 0 ? Math.max(6, inH) : 2}%;"></div>
+                <div class="bar bar-out" style="height:${d.outAmt > 0 ? Math.max(6, outH) : 2}%;"></div>
+              </div>
+              <div class="chart-label">${escapeHtml(d.label.replace(' ', ''))}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Progress bars
+        const totalBills = state.bills.length;
+        const paidBills = state.bills.filter(b => b.status === 'Paid').length;
+        const billsPct = totalBills ? Math.round((paidBills / totalBills) * 100) : 0;
+        document.getElementById('dashBillsPct').textContent = `${billsPct}%`;
+        document.getElementById('dashBillsBar').style.width = `${billsPct}%`;
+        document.getElementById('dashBillsMeta').textContent = `${paidBills} of ${totalBills} bills paid`;
+
+        const totalIncome = state.incomeLogs.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const billsPaidAmt = state.bills.filter(b => b.status === 'Paid').reduce((s, b) => s + Number(b.actualPaid || b.expected || 0), 0);
+        const totalDailyAmt = state.dailyExpenses.reduce((s, d) => s + Number(d.amount || 0), 0);
+        const totalOutflows = billsPaidAmt + totalDailyAmt;
+        const spendPct = totalIncome > 0 ? Math.min(100, Math.round((totalOutflows / totalIncome) * 100)) : 0;
+        document.getElementById('dashSpendPct').textContent = `${spendPct}%`;
+        const spendBar = document.getElementById('dashSpendBar');
+        spendBar.style.width = `${spendPct}%`;
+        spendBar.className = 'progress-fill ' + (spendPct >= 90 ? 'fill-red' : spendPct >= 65 ? 'fill-amber' : 'fill-green');
+        document.getElementById('dashSpendMeta').textContent = `${formatPHP(totalOutflows)} / ${formatPHP(totalIncome)}`;
+
+        // Method totals across all daily expenses
+        const methods = { Cash: 0, GCash: 0, Bank: 0 };
+        state.dailyExpenses.forEach(e => {
+          const amt = Number(e.amount || 0);
+          if (methods[e.method] !== undefined) methods[e.method] += amt;
+          else methods.Cash += amt;
+        });
+        document.getElementById('dashCash').textContent = formatPHP(methods.Cash);
+        document.getElementById('dashGCash').textContent = formatPHP(methods.GCash);
+        document.getElementById('dashBank').textContent = formatPHP(methods.Bank);
+
+        // Priority bills
+        const priority = state.bills
+          .map(b => ({ bill: b, alert: getBillAlert(b) }))
+          .filter(x => x.alert.rank <= 2)
+          .sort((a, b) => a.alert.rank - b.alert.rank || (Number(a.bill.dueDay) || 99) - (Number(b.bill.dueDay) || 99));
+
+        const prioEl = document.getElementById('dashPriorityBills');
+        if (!priority.length) {
+          prioEl.innerHTML = '<div class="empty">No overdue or due-soon bills. Great job!</div>';
+        } else {
+          prioEl.innerHTML = priority.slice(0, 6).map(({ bill, alert }) => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(bill.name)} <span class="badge ${alert.cls}">${alert.label}</span></div>
+                <div class="list-meta">${escapeHtml(bill.category)} • Due Day ${Number(bill.dueDay)}</div>
+              </div>
+              <div class="list-actions">
+                <div class="list-amount">${formatPHP(bill.expected)}</div>
+                <button type="button" class="btn btn-green btn-sm" data-dash-pay="${escapeHtml(bill.id)}">Mark Paid</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Recent movements combined
+        const combined = [];
+        state.incomeLogs.forEach(x => combined.push({ date: x.date, title: x.source, sub: `Income • ${x.category}`, amt: x.amount, sign: '+', cls: 'text-green' }));
+        state.bills.filter(b => b.status === 'Paid' && b.datePaid).forEach(b => combined.push({ date: b.datePaid, title: b.name, sub: `Bill Paid • ${b.category}`, amt: b.actualPaid || b.expected, sign: '-', cls: 'text-primary' }));
+        state.dailyExpenses.forEach(e => combined.push({ date: e.date, title: e.desc, sub: `Expense • ${e.method}`, amt: e.amount, sign: '-', cls: 'text-red' }));
+        combined.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+        const recEl = document.getElementById('dashRecentMovements');
+        if (!combined.length) {
+          recEl.innerHTML = '<div class="empty">No movements recorded yet.</div>';
+        } else {
+          recEl.innerHTML = combined.slice(0, 7).map(m => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(m.title)}</div>
+                <div class="list-meta">${escapeHtml(m.date)} • ${escapeHtml(m.sub)}</div>
+              </div>
+              <div class="list-amount ${m.cls}">${m.sign}${formatPHP(m.amt)}</div>
+            </div>
+          `).join('');
+        }
       }
 
       function renderBills() {
@@ -1437,6 +1852,7 @@
 
       function renderAll() {
         renderKPIs();
+        renderDashboard();
         renderBills();
         renderDaily();
         renderIncome();
@@ -1445,13 +1861,36 @@
 
       // Tab Switching
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          const panel = document.getElementById('tab-' + btn.dataset.tab);
-          if (panel) panel.classList.add('active');
-        });
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+      });
+
+      // Dashboard quick Mark Paid
+      document.getElementById('dashPriorityBills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-dash-pay]');
+        if (!btn) return;
+        const bill = state.bills.find(b => b.id === btn.dataset.dashPay);
+        if (bill) openPayModal(bill);
+      });
+
+      // Reminder Modal
+      const reminderModal = document.getElementById('reminderModal');
+      document.getElementById('editReminderBtn').addEventListener('click', () => {
+        document.getElementById('reminderInput').value = state.reminderNote || '';
+        reminderModal.classList.add('open');
+      });
+      document.getElementById('cancelReminderBtn').addEventListener('click', () => reminderModal.classList.remove('open'));
+      reminderModal.addEventListener('click', (e) => { if (e.target === reminderModal) reminderModal.classList.remove('open'); });
+      document.getElementById('reminderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.reminderNote = document.getElementById('reminderInput').value.trim() || DEFAULT_REMINDER;
+        saveState();
+        reminderModal.classList.remove('open');
+        renderKPIs();
+        showToast('Reminder note saved!', 'success');
       });
 
       // Filters & Bulk Selection
@@ -1503,7 +1942,8 @@
             state = {
               bills: parsed.bills,
               dailyExpenses: Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : [],
-              incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : []
+              incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : [],
+              reminderNote: typeof parsed.reminderNote === 'string' ? parsed.reminderNote : DEFAULT_REMINDER
             };
             saveState();
             renderAll();
