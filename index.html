@@ -610,6 +610,39 @@
       font-weight: 600;
     }
 
+    /* Reminder Checklist Rows */
+    .rem-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rem-item:last-child { border-bottom: none; }
+
+    .rem-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .rem-done .rem-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .rem-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* Forms */
     .form-grid {
       display: grid;
@@ -812,13 +845,15 @@
       </div>
     </header>
 
-    <!-- Personal Reminder Note Banner -->
+    <!-- Active Reminder Banner -->
     <section class="reminder-banner">
       <div class="reminder-left">
-        <div class="reminder-label">Reminder Note</div>
-        <div id="reminderDisplay" class="reminder-text">I-check ang overdue bills, i-update ang daily expenses, ug andama ang cash prep kada buntag.</div>
+        <div class="reminder-label" id="bannerReminderLabel">Active Reminder</div>
+        <div id="bannerReminderText" class="reminder-text"></div>
       </div>
-      <button id="editReminderBtn" type="button" class="btn btn-outline btn-sm">Edit Note</button>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-primary btn-sm" data-goto-tab="reminders">Manage Reminders</button>
+      </div>
     </section>
 
     <!-- Top KPI Cards -->
@@ -860,6 +895,7 @@
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="dashboard" type="button">Movements Dashboard</button>
+      <button class="tab-btn" data-tab="reminders" type="button">Reminders <span id="remTabCount" class="badge badge-soon" style="margin-left:4px;">0</span></button>
       <button class="tab-btn" data-tab="bills" type="button">Monthly Bills</button>
       <button class="tab-btn" data-tab="daily" type="button">Daily Expenses</button>
       <button class="tab-btn" data-tab="income" type="button">Income Log</button>
@@ -952,6 +988,53 @@
           </div>
           <div id="dashRecentMovements"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB: REMINDERS NOTES & CHECKLIST -->
+    <section id="tab-reminders" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Add Reminder Note</div>
+            <div class="card-subtitle">I-save diri imong mga bayrunon, grocery, o tasks para dili malimtan.</div>
+          </div>
+        </div>
+
+        <form id="reminderForm">
+          <div class="form-grid cols-3">
+            <div class="field" style="grid-column: span 2;">
+              <label for="remTitle">Reminder Title</label>
+              <input id="remTitle" type="text" placeholder="e.g. Bayad SOCOTECO / Palit bugas" required />
+            </div>
+            <div class="field">
+              <label for="remDate">Target Date</label>
+              <input id="remDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="remTime">Time (Optional)</label>
+              <input id="remTime" type="time" value="08:00" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="remNote">Notes (Optional)</label>
+              <input id="remNote" type="text" placeholder="Additional details..." />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Add Reminder</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">My Reminders Checklist</div>
+            <div id="remCountsSub" class="card-subtitle">0 Active • 0 Done</div>
+          </div>
+          <button id="clearDoneRemBtn" type="button" class="btn btn-outline btn-sm">Clear Done</button>
+        </div>
+        <div id="remindersList"></div>
       </div>
     </section>
 
@@ -1161,23 +1244,6 @@
     </section>
   </div>
 
-  <!-- Reminder Modal -->
-  <div id="reminderModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-title">Edit Reminder Note</div>
-      <form id="reminderForm">
-        <div class="field">
-          <label for="reminderInput">Note</label>
-          <textarea id="reminderInput" rows="4" placeholder="I-type imong reminder diri..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button id="cancelReminderBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Add / Edit Bill Modal -->
   <div id="billModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -1351,7 +1417,6 @@
       'use strict';
 
       const STORAGE_KEY = 'monthly_bills_expenses_app_v3';
-      const DEFAULT_REMINDER = 'I-check ang overdue bills, i-update ang daily expenses, ug andama ang cash prep kada buntag.';
 
       function getLocalToday() {
         const now = new Date();
@@ -1385,12 +1450,23 @@
         { id: 'i1', date: '2026-12-01', source: 'Business / Wholesale Income', category: 'Salary/Business', amount: 189000.00, notes: 'Baseline monthly income' }
       ];
 
+      const DEFAULT_REMINDERS = [
+        {
+          id: 'r1',
+          title: 'Check Monthly Bills & Daily Movements Dashboard',
+          date: '2026-12-26',
+          time: '08:00',
+          note: 'I-check ang Monthly Bills, Daily Expenses, Income Log, ug Daily Movement Report para dili malimtan ang mga bayrunon ug cash prep.',
+          done: false
+        }
+      ];
+
       function createDefaultState() {
         return {
           bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
           dailyExpenses: [],
           incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME)),
-          reminderNote: DEFAULT_REMINDER
+          reminders: JSON.parse(JSON.stringify(DEFAULT_REMINDERS))
         };
       }
 
@@ -1403,6 +1479,7 @@
       document.getElementById('iDate').value = TODAY_DATE;
       document.getElementById('reportDate').value = TODAY_DATE;
       document.getElementById('pDatePaid').value = TODAY_DATE;
+      document.getElementById('remDate').value = TODAY_DATE;
 
       function loadState() {
         try {
@@ -1412,8 +1489,8 @@
           if (!parsed || !Array.isArray(parsed.bills) || !Array.isArray(parsed.dailyExpenses) || !Array.isArray(parsed.incomeLogs)) {
             return createDefaultState();
           }
-          if (typeof parsed.reminderNote !== 'string') {
-            parsed.reminderNote = DEFAULT_REMINDER;
+          if (!Array.isArray(parsed.reminders)) {
+            parsed.reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
           }
           return parsed;
         } catch (err) {
@@ -1459,6 +1536,14 @@
         return { label: 'UPCOMING', cls: 'badge-upcoming', rank: 3 };
       }
 
+      function getReminderBadge(rem) {
+        if (rem.done) return { label: 'DONE', cls: 'badge-paid', rank: 4 };
+        if (!rem.date) return { label: 'NOTE', cls: 'badge-upcoming', rank: 3 };
+        if (rem.date < TODAY_DATE) return { label: 'OVERDUE', cls: 'badge-overdue', rank: 0 };
+        if (rem.date === TODAY_DATE) return { label: 'TODAY', cls: 'badge-today', rank: 1 };
+        return { label: 'UPCOMING', cls: 'badge-soon', rank: 2 };
+      }
+
       function showToast(msg, type) {
         const wrap = document.getElementById('toastWrap');
         const el = document.createElement('div');
@@ -1477,9 +1562,63 @@
         });
       }
 
-      function renderKPIs() {
-        document.getElementById('reminderDisplay').textContent = state.reminderNote || DEFAULT_REMINDER;
+      function renderBannerAndReminders() {
+        const active = state.reminders
+          .filter(r => !r.done)
+          .sort((a, b) => String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99')));
+        const doneCount = state.reminders.filter(r => r.done).length;
 
+        document.getElementById('remTabCount').textContent = String(active.length);
+        document.getElementById('remCountsSub').textContent = `${active.length} Active • ${doneCount} Done`;
+
+        const bannerLabel = document.getElementById('bannerReminderLabel');
+        const bannerText = document.getElementById('bannerReminderText');
+        if (active.length) {
+          const top = active[0];
+          bannerLabel.textContent = `Active Reminder (${active.length} pending)`;
+          bannerText.textContent = `${top.title}${top.date ? ' • ' + top.date : ''}${top.time ? ' ' + top.time : ''}${top.note ? '\n' + top.note : ''}`;
+        } else {
+          bannerLabel.textContent = 'Reminders';
+          bannerText.textContent = 'Walay pending reminder karon. Click "Manage Reminders" para mag-add.';
+        }
+
+        const listEl = document.getElementById('remindersList');
+        if (!state.reminders.length) {
+          listEl.innerHTML = '<div class="empty">No reminders yet. Add one above!</div>';
+          return;
+        }
+
+        const sorted = [...state.reminders].sort((a, b) => {
+          const ra = getReminderBadge(a).rank;
+          const rb = getReminderBadge(b).rank;
+          if (ra !== rb) return ra - rb;
+          return String(a.date || '').localeCompare(String(b.date || ''));
+        });
+
+        listEl.innerHTML = sorted.map(r => {
+          const b = getReminderBadge(r);
+          return `
+            <div class="rem-item ${r.done ? 'rem-done' : ''}">
+              <div class="rem-left">
+                <input class="bill-check" type="checkbox" ${r.done ? 'checked' : ''} data-action="toggle-rem" data-id="${escapeHtml(r.id)}" aria-label="Mark reminder done" />
+                <div>
+                  <div class="rem-title">
+                    <span>${escapeHtml(r.title)}</span>
+                    <span class="badge ${b.cls}">${b.label}</span>
+                  </div>
+                  <div class="bill-meta">
+                    ${r.date ? escapeHtml(r.date) : 'No date'}${r.time ? ' • ' + escapeHtml(r.time) : ''}
+                    ${r.note ? ' — ' + escapeHtml(r.note) : ''}
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-rem" data-id="${escapeHtml(r.id)}">Delete</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderKPIs() {
         const totalIncome = state.incomeLogs.reduce((s, x) => s + Number(x.amount || 0), 0);
         const billsPaid = state.bills
           .filter(b => b.status === 'Paid')
@@ -1526,7 +1665,6 @@
       }
 
       function renderDashboard() {
-        // 7-day movement chart
         const days = [];
         const base = new Date();
         for (let i = 6; i >= 0; i--) {
@@ -1555,7 +1693,6 @@
           `;
         }).join('');
 
-        // Progress bars
         const totalBills = state.bills.length;
         const paidBills = state.bills.filter(b => b.status === 'Paid').length;
         const billsPct = totalBills ? Math.round((paidBills / totalBills) * 100) : 0;
@@ -1574,7 +1711,6 @@
         spendBar.className = 'progress-fill ' + (spendPct >= 90 ? 'fill-red' : spendPct >= 65 ? 'fill-amber' : 'fill-green');
         document.getElementById('dashSpendMeta').textContent = `${formatPHP(totalOutflows)} / ${formatPHP(totalIncome)}`;
 
-        // Method totals across all daily expenses
         const methods = { Cash: 0, GCash: 0, Bank: 0 };
         state.dailyExpenses.forEach(e => {
           const amt = Number(e.amount || 0);
@@ -1585,7 +1721,6 @@
         document.getElementById('dashGCash').textContent = formatPHP(methods.GCash);
         document.getElementById('dashBank').textContent = formatPHP(methods.Bank);
 
-        // Priority bills
         const priority = state.bills
           .map(b => ({ bill: b, alert: getBillAlert(b) }))
           .filter(x => x.alert.rank <= 2)
@@ -1609,7 +1744,6 @@
           `).join('');
         }
 
-        // Recent movements combined
         const combined = [];
         state.incomeLogs.forEach(x => combined.push({ date: x.date, title: x.source, sub: `Income • ${x.category}`, amt: x.amount, sign: '+', cls: 'text-green' }));
         state.bills.filter(b => b.status === 'Paid' && b.datePaid).forEach(b => combined.push({ date: b.datePaid, title: b.name, sub: `Bill Paid • ${b.category}`, amt: b.actualPaid || b.expected, sign: '-', cls: 'text-primary' }));
@@ -1851,6 +1985,7 @@
       }
 
       function renderAll() {
+        renderBannerAndReminders();
         renderKPIs();
         renderDashboard();
         renderBills();
@@ -1868,29 +2003,58 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
       });
 
+      // Reminders Events
+      document.getElementById('reminderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.reminders.push({
+          id: 'r_' + Date.now(),
+          title: document.getElementById('remTitle').value.trim(),
+          date: document.getElementById('remDate').value || TODAY_DATE,
+          time: document.getElementById('remTime').value || '',
+          note: document.getElementById('remNote').value.trim(),
+          done: false
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('remDate').value = TODAY_DATE;
+        document.getElementById('remTime').value = '08:00';
+        renderBannerAndReminders();
+        showToast('Reminder added!', 'success');
+      });
+
+      document.getElementById('remindersList').addEventListener('change', (e) => {
+        if (e.target.dataset.action === 'toggle-rem') {
+          const rem = state.reminders.find(r => r.id === e.target.dataset.id);
+          if (rem) {
+            rem.done = e.target.checked;
+            saveState();
+            renderBannerAndReminders();
+          }
+        }
+      });
+
+      document.getElementById('remindersList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="delete-rem"]');
+        if (!btn) return;
+        state.reminders = state.reminders.filter(r => r.id !== btn.dataset.id);
+        saveState();
+        renderBannerAndReminders();
+        showToast('Reminder deleted.');
+      });
+
+      document.getElementById('clearDoneRemBtn').addEventListener('click', () => {
+        state.reminders = state.reminders.filter(r => !r.done);
+        saveState();
+        renderBannerAndReminders();
+        showToast('Completed reminders cleared.');
+      });
+
       // Dashboard quick Mark Paid
       document.getElementById('dashPriorityBills').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-dash-pay]');
         if (!btn) return;
         const bill = state.bills.find(b => b.id === btn.dataset.dashPay);
         if (bill) openPayModal(bill);
-      });
-
-      // Reminder Modal
-      const reminderModal = document.getElementById('reminderModal');
-      document.getElementById('editReminderBtn').addEventListener('click', () => {
-        document.getElementById('reminderInput').value = state.reminderNote || '';
-        reminderModal.classList.add('open');
-      });
-      document.getElementById('cancelReminderBtn').addEventListener('click', () => reminderModal.classList.remove('open'));
-      reminderModal.addEventListener('click', (e) => { if (e.target === reminderModal) reminderModal.classList.remove('open'); });
-      document.getElementById('reminderForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.reminderNote = document.getElementById('reminderInput').value.trim() || DEFAULT_REMINDER;
-        saveState();
-        reminderModal.classList.remove('open');
-        renderKPIs();
-        showToast('Reminder note saved!', 'success');
       });
 
       // Filters & Bulk Selection
@@ -1943,7 +2107,7 @@
               bills: parsed.bills,
               dailyExpenses: Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : [],
               incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : [],
-              reminderNote: typeof parsed.reminderNote === 'string' ? parsed.reminderNote : DEFAULT_REMINDER
+              reminders: Array.isArray(parsed.reminders) ? parsed.reminders : JSON.parse(JSON.stringify(DEFAULT_REMINDERS))
             };
             saveState();
             renderAll();
@@ -1961,7 +2125,7 @@
         saveState();
         document.getElementById('reportDate').value = TODAY_DATE;
         renderAll();
-        showToast('Reset to default 13 bills & ₱189,000 income.', 'success');
+        showToast('Reset to default 13 bills, ₱189,000 income & reminder.', 'success');
       });
 
       // Bills Events
