@@ -1588,9 +1588,8 @@
 
       // ============================================================
       // GOOGLE TASKS SYNC CONFIGURATION
-      // I-paste diri ang imo Google Apps Script Web App (/exec) URL:
       // ============================================================
-      const GOOGLE_TASKS_SYNC_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+      const GOOGLE_TASKS_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxzc6S9QA66a-gETRVMTrrAZvLS80Ks-q2n3dDInxH7ON5cTnCZVfDXmbb_Qj9ZaOHHWQ/exec';
 
       function isSyncConfigured() {
         return GOOGLE_TASKS_SYNC_URL &&
@@ -2705,7 +2704,7 @@
       });
 
       renderAll();
-      // Auto-sync on load if URL is already set
+      // Auto-sync on load since URL is now configured
       if (isSyncConfigured()) {
         syncFromGoogleTasks(true);
       }
