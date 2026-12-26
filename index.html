@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -238,7 +239,7 @@
       border: 1px solid var(--amber-border);
       border-radius: var(--radius);
       padding: 12px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-wrap: wrap;
@@ -246,6 +247,26 @@
       justify-content: space-between;
       gap: 12px;
       border-left: 4px solid var(--amber);
+    }
+
+    /* Urgent Cheque Funding Alert Banner */
+    .cheque-alert-banner {
+      background: var(--rose-surface);
+      border: 1px solid var(--rose-border);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cheque-alert-banner .reminder-label {
+      color: var(--rose-text);
     }
 
     .reminder-left {
@@ -425,6 +446,9 @@
     @media (min-width: 860px) {
       .dash-grid {
         grid-template-columns: 1.25fr 1fr;
+      }
+      .dash-grid.equal {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
@@ -654,7 +678,19 @@
       font-size: 13px;
     }
 
-    /* Bill Rows */
+    /* Cheque Stats Grid */
+    .cheque-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .cheque-stats { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Bill & Cheque Rows */
     .bill-item {
       display: flex;
       flex-wrap: wrap;
@@ -669,6 +705,14 @@
 
     .bill-item:hover { background: var(--surface-alt); }
     .bill-item:last-child { border-bottom: none; }
+
+    .bill-item.cheque-unfunded {
+      background: var(--rose-surface);
+      border: 1px solid var(--rose-border);
+      margin-bottom: 8px;
+      padding: 12px 12px;
+      border-radius: 12px;
+    }
 
     .bill-left {
       display: flex;
@@ -725,6 +769,27 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
+    }
+
+    .fund-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .fund-toggle-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--green);
+      cursor: pointer;
     }
 
     /* Reminder Checklist Rows */
@@ -799,6 +864,26 @@
       border-color: var(--primary);
       background: var(--surface);
       box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-inline input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
     }
 
     /* Report Box */
@@ -925,10 +1010,12 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 450px;
+      max-width: 470px;
       padding: 20px;
       box-shadow: var(--shadow-lg);
       animation: fadeUp 0.18s ease;
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .modal-title {
@@ -1015,6 +1102,17 @@
       </div>
     </section>
 
+    <!-- Urgent Cheque Funding Alert Banner (auto-shows when any cheque is overdue, due soon, or unfunded) -->
+    <section id="chequeAlertBanner" class="cheque-alert-banner hidden">
+      <div class="reminder-left">
+        <div class="reminder-label" id="chequeAlertLabel">Cheque Funding Alert</div>
+        <div id="chequeAlertText" class="reminder-text"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger-outline btn-sm" data-goto-tab="cheques">Open Cheques</button>
+      </div>
+    </section>
+
     <!-- Top KPI Cards -->
     <section class="kpi-grid">
       <div class="kpi-card">
@@ -1055,6 +1153,7 @@
     <div class="tabs-wrap">
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="dashboard" type="button">📊 Dashboard</button>
+        <button class="tab-btn" data-tab="cheques" type="button">🏦 Cheques <span id="chequeTabCount" class="badge badge-upcoming">0</span></button>
         <button class="tab-btn" data-tab="reminders" type="button">🔔 Reminders <span id="remTabCount" class="badge badge-soon">0</span></button>
         <button class="tab-btn" data-tab="bills" type="button">🧾 Monthly Bills</button>
         <button class="tab-btn" data-tab="daily" type="button">💸 Daily Expenses</button>
@@ -1127,6 +1226,18 @@
         </div>
       </div>
 
+      <!-- Cheque Due Alerts Card on Dashboard -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Upcoming &amp; Unfunded Cheques</div>
+            <div id="dashChequeSub" class="card-subtitle">Track post-dated cheques and fund your bank account before due dates.</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-goto-tab="cheques">Manage Cheques</button>
+        </div>
+        <div id="dashChequesList"></div>
+      </div>
+
       <div class="dash-grid">
         <div class="card">
           <div class="card-header">
@@ -1149,6 +1260,116 @@
           </div>
           <div id="dashRecentMovements"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB: CHEQUES & BANK FUNDING REMINDERS -->
+    <section id="tab-cheques" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Add Post-Dated / Issued Cheque</div>
+            <div class="card-subtitle">Log issued cheques so you get alerts before due dates and keep your bank account funded.</div>
+          </div>
+        </div>
+
+        <form id="chequeForm">
+          <div class="form-grid cols-3">
+            <div class="field span-2">
+              <label for="cPayee">Payee / Issued To</label>
+              <input id="cPayee" type="text" placeholder="e.g. Supplier name, Landlord, BDO Loan" required />
+            </div>
+            <div class="field">
+              <label for="cDueDate">Due / Cheque Date</label>
+              <input id="cDueDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="cBank">Bank / Account</label>
+              <input id="cBank" type="text" list="bankSuggestions" placeholder="e.g. BDO, BPI, Metrobank" required />
+              <datalist id="bankSuggestions">
+                <option value="BDO"></option>
+                <option value="BPI"></option>
+                <option value="Metrobank"></option>
+                <option value="Landbank"></option>
+                <option value="UnionBank"></option>
+                <option value="RCBC"></option>
+                <option value="China Bank"></option>
+                <option value="PNB"></option>
+                <option value="Security Bank"></option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label for="cNumber">Cheque No. (Optional)</label>
+              <input id="cNumber" type="text" placeholder="e.g. 0001234" />
+            </div>
+            <div class="field">
+              <label for="cAmount">Amount (₱)</label>
+              <input id="cAmount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field span-2">
+              <label for="cNotes">Notes (Optional)</label>
+              <input id="cNotes" type="text" placeholder="Optional details or deposit reminder" />
+            </div>
+            <div class="field">
+              <label for="cFunded">Bank Funding Status</label>
+              <label class="checkbox-inline" for="cFunded">
+                <input id="cFunded" type="checkbox" />
+                <span>Bank already funded</span>
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">+ Add Cheque Reminder</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Cheque Tracker &amp; Funding Checklist</div>
+            <div id="chequesSubtitle" class="card-subtitle">0 Pending • 0 Needs Funding • 0 Cleared</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="syncDueChequesBtn" type="button" class="btn btn-green btn-sm">🔔 Push Unfunded to Tasks</button>
+          </div>
+        </div>
+
+        <div class="cheque-stats">
+          <div class="mini-stat" style="border-color:var(--rose-border);">
+            <div class="label text-red">Needs Funding</div>
+            <div id="chStatUnfunded" class="val text-red">₱0.00</div>
+            <div id="chStatUnfundedSub" class="kpi-sub">0 cheques</div>
+          </div>
+          <div class="mini-stat" style="border-color:var(--amber-border);">
+            <div class="label text-amber">Due in 7 Days</div>
+            <div id="chStatDueSoon" class="val text-amber">₱0.00</div>
+            <div id="chStatDueSoonSub" class="kpi-sub">0 cheques</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label text-primary">Total Pending</div>
+            <div id="chStatPending" class="val text-primary">₱0.00</div>
+            <div id="chStatPendingSub" class="kpi-sub">0 cheques</div>
+          </div>
+          <div class="mini-stat" style="border-color:rgba(16,185,129,0.35);">
+            <div class="label text-green">Cleared</div>
+            <div id="chStatCleared" class="val text-green">₱0.00</div>
+            <div id="chStatClearedSub" class="kpi-sub">0 cheques</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input id="chequeSearch" type="search" placeholder="Search payee, bank, or cheque number..." />
+          <select id="chequeFilter" aria-label="Filter cheques">
+            <option value="all">All Cheques</option>
+            <option value="pending">Pending Only</option>
+            <option value="unfunded">Needs Funding Only</option>
+            <option value="due7">Due in 7 Days / Overdue</option>
+            <option value="cleared">Cleared Only</option>
+          </select>
+        </div>
+
+        <div id="chequesList"></div>
       </div>
     </section>
 
@@ -1414,6 +1635,64 @@
     + Expense
   </button>
 
+  <!-- Edit Cheque Modal -->
+  <div id="chequeEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit Cheque Reminder</div>
+      <form id="chequeEditForm">
+        <input id="ecId" type="hidden" />
+        <div class="form-grid cols-2">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="ecPayee">Payee / Issued To</label>
+            <input id="ecPayee" type="text" required />
+          </div>
+          <div class="field">
+            <label for="ecBank">Bank / Account</label>
+            <input id="ecBank" type="text" list="bankSuggestions" required />
+          </div>
+          <div class="field">
+            <label for="ecNumber">Cheque No.</label>
+            <input id="ecNumber" type="text" />
+          </div>
+          <div class="field">
+            <label for="ecDueDate">Due / Cheque Date</label>
+            <input id="ecDueDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="ecAmount">Amount (₱)</label>
+            <input id="ecAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div class="field">
+            <label for="ecStatus">Status</label>
+            <select id="ecStatus">
+              <option value="Pending">Pending</option>
+              <option value="Cleared">Cleared</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ecDateCleared">Date Cleared</label>
+            <input id="ecDateCleared" type="date" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label class="checkbox-inline" for="ecFunded">
+              <input id="ecFunded" type="checkbox" />
+              <span>Bank already funded for this cheque</span>
+            </label>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="ecNotes">Notes</label>
+            <input id="ecNotes" type="text" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="deleteChequeModalBtn" type="button" class="btn btn-danger-outline btn-sm">Delete</button>
+          <button id="cancelChequeEditBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Update Cheque</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Add / Edit Bill Modal -->
   <div id="billModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal">
@@ -1620,6 +1899,16 @@
         return `${y}-${m}-${d}`;
       }
 
+      function daysFromToday(isoDate) {
+        if (!isoDate) return null;
+        const [y, m, d] = String(isoDate).split('-').map(Number);
+        if (!y || !m || !d) return null;
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / 86400000);
+      }
+
       const TODAY_DATE = getLocalToday();
       const TODAY_DAY = new Date().getDate();
       const MONTH_LABEL = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -1660,7 +1949,8 @@
           bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
           dailyExpenses: [],
           incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME)),
-          reminders: JSON.parse(JSON.stringify(DEFAULT_REMINDERS))
+          reminders: JSON.parse(JSON.stringify(DEFAULT_REMINDERS)),
+          cheques: []
         };
       }
 
@@ -1727,7 +2017,7 @@
           });
           return await res.json();
         } catch (err) {
-          showToast('Saved locally, pero nag-error sa Google Tasks sync.', 'error');
+          showToast('Saved locally, but Google Tasks sync failed.', 'error');
           return null;
         }
       }
@@ -1740,6 +2030,7 @@
       document.getElementById('reportDate').value = TODAY_DATE;
       document.getElementById('pDatePaid').value = TODAY_DATE;
       document.getElementById('remDate').value = TODAY_DATE;
+      document.getElementById('cDueDate').value = TODAY_DATE;
 
       function loadState() {
         try {
@@ -1751,6 +2042,9 @@
           }
           if (!Array.isArray(parsed.reminders)) {
             parsed.reminders = JSON.parse(JSON.stringify(DEFAULT_REMINDERS));
+          }
+          if (!Array.isArray(parsed.cheques)) {
+            parsed.cheques = [];
           }
           return parsed;
         } catch (err) {
@@ -1794,6 +2088,17 @@
         return { label: 'UPCOMING', cls: 'badge-upcoming', rank: 3 };
       }
 
+      function getChequeAlert(ch) {
+        if (ch.status === 'Cleared') return { label: 'CLEARED', cls: 'badge-paid', rank: 5, diff: 999 };
+        const diff = daysFromToday(ch.dueDate);
+        if (diff === null) return { label: 'PENDING', cls: 'badge-upcoming', rank: 4, diff: 999 };
+        if (diff < 0) return { label: 'OVERDUE', cls: 'badge-overdue', rank: 0, diff };
+        if (diff === 0) return { label: 'DUE TODAY', cls: 'badge-today', rank: 1, diff };
+        if (diff <= 3) return { label: `DUE IN ${diff}D`, cls: 'badge-soon', rank: 2, diff };
+        if (diff <= 7) return { label: `DUE IN ${diff}D`, cls: 'badge-soon', rank: 3, diff };
+        return { label: `IN ${diff}D`, cls: 'badge-upcoming', rank: 4, diff };
+      }
+
       function getReminderBadge(rem) {
         if (rem.done) return { label: 'DONE', cls: 'badge-paid', rank: 4 };
         if (!rem.date) return { label: 'NOTE', cls: 'badge-upcoming', rank: 3 };
@@ -1821,6 +2126,163 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function renderChequeAlertBannerAndTab() {
+        const cheques = state.cheques || [];
+        const pending = cheques.filter(c => c.status !== 'Cleared');
+        const unfunded = pending.filter(c => !c.funded);
+        const cleared = cheques.filter(c => c.status === 'Cleared');
+        const due7 = pending.filter(c => {
+          const d = daysFromToday(c.dueDate);
+          return d !== null && d <= 7;
+        });
+
+        const tabCount = document.getElementById('chequeTabCount');
+        tabCount.textContent = String(pending.length);
+        if (unfunded.some(c => (daysFromToday(c.dueDate) ?? 99) <= 3)) {
+          tabCount.className = 'badge badge-overdue';
+        } else if (unfunded.length > 0) {
+          tabCount.className = 'badge badge-soon';
+        } else {
+          tabCount.className = 'badge badge-upcoming';
+        }
+
+        // Urgent Banner above KPIs
+        const banner = document.getElementById('chequeAlertBanner');
+        const urgent = unfunded
+          .map(c => ({ c, a: getChequeAlert(c) }))
+          .filter(x => x.a.diff <= 7)
+          .sort((a, b) => a.a.diff - b.a.diff);
+
+        if (urgent.length > 0) {
+          const totalUrgent = urgent.reduce((s, x) => s + Number(x.c.amount || 0), 0);
+          const first = urgent[0];
+          banner.classList.remove('hidden');
+          document.getElementById('chequeAlertLabel').textContent = `Bank Funding Alert (${urgent.length} unfunded cheque${urgent.length > 1 ? 's' : ''} due soon)`;
+          document.getElementById('chequeAlertText').textContent =
+            `Total needed in bank: ${formatPHP(totalUrgent)} • Next: ${first.c.payee} (${first.c.bank}${first.c.number ? ' #' + first.c.number : ''}) — ${formatPHP(first.c.amount)} on ${first.c.dueDate} (${first.a.label})`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        // Stats
+        const unfundedAmt = unfunded.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const due7Amt = due7.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const pendingAmt = pending.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const clearedAmt = cleared.reduce((s, c) => s + Number(c.amount || 0), 0);
+
+        document.getElementById('chStatUnfunded').textContent = formatPHP(unfundedAmt);
+        document.getElementById('chStatUnfundedSub').textContent = `${unfunded.length} cheque${unfunded.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatDueSoon').textContent = formatPHP(due7Amt);
+        document.getElementById('chStatDueSoonSub').textContent = `${due7.length} cheque${due7.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatPending').textContent = formatPHP(pendingAmt);
+        document.getElementById('chStatPendingSub').textContent = `${pending.length} cheque${pending.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatCleared').textContent = formatPHP(clearedAmt);
+        document.getElementById('chStatClearedSub').textContent = `${cleared.length} cheque${cleared.length === 1 ? '' : 's'}`;
+        document.getElementById('chequesSubtitle').textContent = `${pending.length} Pending • ${unfunded.length} Needs Funding • ${cleared.length} Cleared`;
+
+        // Dashboard card
+        const dashSub = document.getElementById('dashChequeSub');
+        const dashList = document.getElementById('dashChequesList');
+        dashSub.textContent = pending.length
+          ? `${unfunded.length} unfunded (${formatPHP(unfundedAmt)} needed in bank)`
+          : 'No pending cheques right now.';
+
+        const dashItems = pending
+          .map(c => ({ c, a: getChequeAlert(c) }))
+          .sort((a, b) => a.a.rank - b.a.rank || String(a.c.dueDate || '').localeCompare(String(b.c.dueDate || '')));
+
+        if (!dashItems.length) {
+          dashList.innerHTML = '<div class="empty">No pending cheques. Add one in the Cheques tab before issuing or when due dates come up.</div>';
+        } else {
+          dashList.innerHTML = dashItems.slice(0, 5).map(({ c, a }) => `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">
+                  ${escapeHtml(c.payee)}
+                  <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
+                  <span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>
+                </div>
+                <div class="list-meta">${escapeHtml(c.bank)}${c.number ? ' • #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}</div>
+              </div>
+              <div class="list-actions">
+                <div class="list-amount ${c.funded ? 'text-green' : 'text-red'}">${formatPHP(c.amount)}</div>
+                <button type="button" class="btn btn-outline btn-sm" data-dash-cheque-fund="${escapeHtml(c.id)}">${c.funded ? 'Unfund' : 'Mark Funded'}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Cheques Tab List
+        const listEl = document.getElementById('chequesList');
+        const query = document.getElementById('chequeSearch').value.trim().toLowerCase();
+        const filterVal = document.getElementById('chequeFilter').value;
+
+        const filtered = cheques.filter(c => {
+          const matchQuery = !query ||
+            c.payee.toLowerCase().includes(query) ||
+            (c.bank && c.bank.toLowerCase().includes(query)) ||
+            (c.number && c.number.toLowerCase().includes(query)) ||
+            (c.notes && c.notes.toLowerCase().includes(query));
+          if (!matchQuery) return false;
+          if (filterVal === 'pending') return c.status !== 'Cleared';
+          if (filterVal === 'unfunded') return c.status !== 'Cleared' && !c.funded;
+          if (filterVal === 'due7') return c.status !== 'Cleared' && (daysFromToday(c.dueDate) ?? 99) <= 7;
+          if (filterVal === 'cleared') return c.status === 'Cleared';
+          return true;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty">No cheques match your filter.</div>';
+          return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => {
+          const ra = getChequeAlert(a).rank;
+          const rb = getChequeAlert(b).rank;
+          if (ra !== rb) return ra - rb;
+          return String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+        });
+
+        listEl.innerHTML = sorted.map(c => {
+          const a = getChequeAlert(c);
+          const isUnfundedPending = c.status !== 'Cleared' && !c.funded;
+          return `
+            <div class="bill-item ${isUnfundedPending && a.diff <= 7 ? 'cheque-unfunded' : ''}">
+              <div class="bill-left">
+                <div>
+                  <div class="bill-name-row">
+                    <span>${escapeHtml(c.payee)}</span>
+                    <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
+                    ${c.status !== 'Cleared'
+                      ? `<span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>`
+                      : ''}
+                  </div>
+                  <div class="bill-meta">
+                    ${escapeHtml(c.bank)}${c.number ? ' • Cheque #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}
+                    ${c.status === 'Cleared' && c.dateCleared ? ` • Cleared ${escapeHtml(c.dateCleared)}` : ''}
+                    ${c.notes ? ` • ${escapeHtml(c.notes)}` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="bill-right">
+                <div class="bill-amount ${c.status === 'Cleared' ? 'text-green' : (c.funded ? 'text-primary' : 'text-red')}">${formatPHP(c.amount)}</div>
+                ${c.status !== 'Cleared' ? `
+                  <label class="fund-toggle-label">
+                    <input type="checkbox" ${c.funded ? 'checked' : ''} data-action="toggle-cheque-fund" data-id="${escapeHtml(c.id)}" />
+                    <span>Funded</span>
+                  </label>
+                  <button type="button" class="btn btn-green btn-sm" data-action="clear-cheque" data-id="${escapeHtml(c.id)}">Mark Cleared</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="push-cheque-task" data-id="${escapeHtml(c.id)}" title="Add reminder to Google Tasks">🔔 Remind</button>
+                ` : `
+                  <button type="button" class="btn btn-outline btn-sm" data-action="unclear-cheque" data-id="${escapeHtml(c.id)}">Unmark</button>
+                `}
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit-cheque" data-id="${escapeHtml(c.id)}">Edit</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderBannerAndReminders() {
         const active = state.reminders
           .filter(r => !r.done)
@@ -1838,7 +2300,7 @@
           bannerText.textContent = `${top.title}${top.date ? ' • ' + top.date : ''}${top.time ? ' ' + top.time : ''}${top.note ? '\n' + top.note : ''}`;
         } else {
           bannerLabel.textContent = 'Reminders';
-          bannerText.textContent = 'Walay pending reminder karon. Click "Manage Reminders" para mag-add.';
+          bannerText.textContent = 'No pending reminders right now. Click "Manage Reminders" to add one.';
         }
 
         const listEl = document.getElementById('remindersList');
@@ -2233,6 +2695,7 @@
       }
 
       function renderAll() {
+        renderChequeAlertBannerAndTab();
         renderBannerAndReminders();
         renderKPIs();
         renderDashboard();
@@ -2240,6 +2703,29 @@
         renderDaily();
         renderIncome();
         renderReport();
+      }
+
+      // Helper to push a cheque reminder to Reminders list + Google Tasks
+      async function pushChequeToReminder(cheque, silentToast) {
+        const title = `Fund Cheque: ${cheque.payee} (${formatPHP(cheque.amount)})`;
+        const note = `Bank: ${cheque.bank}${cheque.number ? ' • Cheque #' + cheque.number : ''}${cheque.notes ? ' • ' + cheque.notes : ''}. Make sure your bank account is funded before the due date.`;
+        const localRem = { id: 'r_' + Date.now() + '_' + Math.floor(Math.random() * 1000), title, date: cheque.dueDate, time: '08:00', note, done: false };
+        state.reminders.push(localRem);
+        saveState();
+        renderBannerAndReminders();
+
+        if (isSyncConfigured()) {
+          const resp = await pushGoogleTaskAction({ action: 'add', title, date: cheque.dueDate, note });
+          if (resp && resp.ok && resp.id) {
+            localRem.id = resp.id;
+            saveState();
+            renderBannerAndReminders();
+            if (!silentToast) showToast('Cheque reminder pushed to Google Tasks!', 'success');
+            return true;
+          }
+        }
+        if (!silentToast) showToast('Cheque reminder added to Reminders list!', 'success');
+        return false;
       }
 
       // Sync Buttons
@@ -2257,6 +2743,150 @@
       document.getElementById('fabQuickExpense').addEventListener('click', () => {
         switchTab('daily');
         setTimeout(() => document.getElementById('dDesc').focus(), 200);
+      });
+
+      // Cheque Form & Actions
+      document.getElementById('chequeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const dueDate = document.getElementById('cDueDate').value || TODAY_DATE;
+        const cheque = {
+          id: 'c_' + Date.now(),
+          payee: document.getElementById('cPayee').value.trim(),
+          bank: document.getElementById('cBank').value.trim(),
+          number: document.getElementById('cNumber').value.trim(),
+          dueDate,
+          amount: Math.max(0, parseFloat(document.getElementById('cAmount').value) || 0),
+          notes: document.getElementById('cNotes').value.trim(),
+          funded: document.getElementById('cFunded').checked,
+          status: 'Pending',
+          dateCleared: ''
+        };
+        state.cheques.push(cheque);
+        saveState();
+        e.target.reset();
+        document.getElementById('cDueDate').value = TODAY_DATE;
+        renderAll();
+        showToast('Cheque reminder added!', 'success');
+      });
+
+      document.getElementById('chequeSearch').addEventListener('input', renderChequeAlertBannerAndTab);
+      document.getElementById('chequeFilter').addEventListener('change', renderChequeAlertBannerAndTab);
+
+      document.getElementById('syncDueChequesBtn').addEventListener('click', async () => {
+        const unfunded = state.cheques.filter(c => c.status !== 'Cleared' && !c.funded);
+        if (!unfunded.length) {
+          showToast('All pending cheques are already marked Funded!');
+          return;
+        }
+        const btn = document.getElementById('syncDueChequesBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Syncing...';
+        try {
+          for (const ch of unfunded) {
+            await pushChequeToReminder(ch, true);
+          }
+          showToast(`Added ${unfunded.length} unfunded cheque reminder${unfunded.length > 1 ? 's' : ''}!`, 'success');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🔔 Push Unfunded to Tasks';
+        }
+      });
+
+      document.getElementById('dashChequesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-dash-cheque-fund]');
+        if (!btn) return;
+        const ch = state.cheques.find(c => c.id === btn.dataset.dashChequeFund);
+        if (!ch) return;
+        ch.funded = !ch.funded;
+        saveState();
+        renderChequeAlertBannerAndTab();
+        showToast(ch.funded ? `${ch.payee} marked Funded.` : `${ch.payee} marked Needs Funding.`);
+      });
+
+      document.getElementById('chequesList').addEventListener('change', (e) => {
+        if (e.target.dataset.action === 'toggle-cheque-fund') {
+          const ch = state.cheques.find(c => c.id === e.target.dataset.id);
+          if (!ch) return;
+          ch.funded = e.target.checked;
+          saveState();
+          renderChequeAlertBannerAndTab();
+          showToast(ch.funded ? `${ch.payee} marked Funded!` : `${ch.payee} marked Needs Funding.`);
+        }
+      });
+
+      document.getElementById('chequesList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const ch = state.cheques.find(c => c.id === btn.dataset.id);
+        if (!ch) return;
+
+        if (btn.dataset.action === 'clear-cheque') {
+          ch.status = 'Cleared';
+          ch.funded = true;
+          ch.dateCleared = TODAY_DATE;
+          saveState();
+          renderChequeAlertBannerAndTab();
+          showToast(`${ch.payee} marked Cleared!`);
+        } else if (btn.dataset.action === 'unclear-cheque') {
+          ch.status = 'Pending';
+          ch.dateCleared = '';
+          saveState();
+          renderChequeAlertBannerAndTab();
+          showToast(`${ch.payee} moved back to Pending.`);
+        } else if (btn.dataset.action === 'push-cheque-task') {
+          btn.disabled = true;
+          await pushChequeToReminder(ch, false);
+          btn.disabled = false;
+        } else if (btn.dataset.action === 'edit-cheque') {
+          openChequeEditModal(ch);
+        }
+      });
+
+      // Edit Cheque Modal
+      const chequeEditModal = document.getElementById('chequeEditModal');
+      function openChequeEditModal(ch) {
+        document.getElementById('ecId').value = ch.id;
+        document.getElementById('ecPayee').value = ch.payee;
+        document.getElementById('ecBank').value = ch.bank;
+        document.getElementById('ecNumber').value = ch.number || '';
+        document.getElementById('ecDueDate').value = ch.dueDate;
+        document.getElementById('ecAmount').value = ch.amount;
+        document.getElementById('ecStatus').value = ch.status || 'Pending';
+        document.getElementById('ecDateCleared').value = ch.dateCleared || '';
+        document.getElementById('ecFunded').checked = Boolean(ch.funded);
+        document.getElementById('ecNotes').value = ch.notes || '';
+        chequeEditModal.classList.add('open');
+      }
+      function closeChequeEditModal() { chequeEditModal.classList.remove('open'); }
+      document.getElementById('cancelChequeEditBtn').addEventListener('click', closeChequeEditModal);
+      chequeEditModal.addEventListener('click', (e) => { if (e.target === chequeEditModal) closeChequeEditModal(); });
+
+      document.getElementById('chequeEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ch = state.cheques.find(c => c.id === document.getElementById('ecId').value);
+        if (!ch) return;
+        ch.payee = document.getElementById('ecPayee').value.trim();
+        ch.bank = document.getElementById('ecBank').value.trim();
+        ch.number = document.getElementById('ecNumber').value.trim();
+        ch.dueDate = document.getElementById('ecDueDate').value || TODAY_DATE;
+        ch.amount = Math.max(0, parseFloat(document.getElementById('ecAmount').value) || 0);
+        ch.status = document.getElementById('ecStatus').value;
+        ch.dateCleared = document.getElementById('ecDateCleared').value;
+        ch.funded = document.getElementById('ecFunded').checked;
+        ch.notes = document.getElementById('ecNotes').value.trim();
+        saveState();
+        closeChequeEditModal();
+        renderChequeAlertBannerAndTab();
+        showToast('Cheque updated!', 'success');
+      });
+
+      document.getElementById('deleteChequeModalBtn').addEventListener('click', () => {
+        const id = document.getElementById('ecId').value;
+        state.cheques = state.cheques.filter(c => c.id !== id);
+        saveState();
+        closeChequeEditModal();
+        renderChequeAlertBannerAndTab();
+        showToast('Cheque deleted.', 'success');
       });
 
       // Reminders Events (with Google Tasks Sync)
@@ -2387,7 +3017,8 @@
               bills: parsed.bills,
               dailyExpenses: Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : [],
               incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : [],
-              reminders: Array.isArray(parsed.reminders) ? parsed.reminders : JSON.parse(JSON.stringify(DEFAULT_REMINDERS))
+              reminders: Array.isArray(parsed.reminders) ? parsed.reminders : JSON.parse(JSON.stringify(DEFAULT_REMINDERS)),
+              cheques: Array.isArray(parsed.cheques) ? parsed.cheques : []
             };
             saveState();
             renderAll();
