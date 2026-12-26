@@ -197,6 +197,7 @@
     }
 
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-green { background: var(--green); color: #fff; }
@@ -993,6 +994,7 @@
       </div>
 
       <div class="header-actions">
+        <button id="syncTasksBtn" type="button" class="btn btn-green btn-sm">🔄 Sync Tasks</button>
         <button id="themeToggleBtn" type="button" class="btn btn-outline btn-sm btn-icon" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌙</button>
         <button id="exportJsonBtn" type="button" class="btn btn-outline btn-sm">Export JSON</button>
         <button id="importJsonBtn" type="button" class="btn btn-outline btn-sm">Import JSON</button>
@@ -1007,7 +1009,8 @@
         <div class="reminder-label" id="bannerReminderLabel">Active Reminder</div>
         <div id="bannerReminderText" class="reminder-text"></div>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-green btn-sm" id="bannerSyncBtn">🔄 Sync</button>
         <button type="button" class="btn btn-primary btn-sm" data-goto-tab="reminders">Manage Reminders</button>
       </div>
     </section>
@@ -1155,8 +1158,9 @@
         <div class="card-header">
           <div>
             <div class="card-title">Add Reminder Note</div>
-            <div class="card-subtitle">I-save diri imong mga bayrunon, grocery, o tasks para dili malimtan.</div>
+            <div class="card-subtitle">I-save diri imong mga bayrunon, grocery, o tasks para dili malimtan. Auto-syncs to Google Tasks when connected.</div>
           </div>
+          <span id="syncStatusBadge" class="badge badge-upcoming">LOCAL MODE</span>
         </div>
 
         <form id="reminderForm">
@@ -1190,7 +1194,10 @@
             <div class="card-title">My Reminders Checklist</div>
             <div id="remCountsSub" class="card-subtitle">0 Active • 0 Done</div>
           </div>
-          <button id="clearDoneRemBtn" type="button" class="btn btn-outline btn-sm">Clear Done</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="remSyncBtn" type="button" class="btn btn-green btn-sm">🔄 Sync Google Tasks</button>
+            <button id="clearDoneRemBtn" type="button" class="btn btn-outline btn-sm">Clear Done</button>
+          </div>
         </div>
         <div id="remindersList"></div>
       </div>
@@ -1579,6 +1586,18 @@
     (function () {
       'use strict';
 
+      // ============================================================
+      // GOOGLE TASKS SYNC CONFIGURATION
+      // I-paste diri ang imo Google Apps Script Web App (/exec) URL:
+      // ============================================================
+      const GOOGLE_TASKS_SYNC_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+      function isSyncConfigured() {
+        return GOOGLE_TASKS_SYNC_URL &&
+               GOOGLE_TASKS_SYNC_URL.startsWith('https://') &&
+               !GOOGLE_TASKS_SYNC_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT');
+      }
+
       const STORAGE_KEY = 'monthly_bills_expenses_app_v3';
       const THEME_KEY = 'monthly_bills_theme_pref';
 
@@ -1647,6 +1666,72 @@
       }
 
       let state = loadState();
+
+      // Update Sync Badge
+      function updateSyncBadge(statusText, cls) {
+        const badge = document.getElementById('syncStatusBadge');
+        if (!badge) return;
+        badge.textContent = statusText;
+        badge.className = 'badge ' + cls;
+      }
+      if (isSyncConfigured()) {
+        updateSyncBadge('GOOGLE TASKS LINKED', 'badge-paid');
+      } else {
+        updateSyncBadge('LOCAL MODE (SET URL)', 'badge-upcoming');
+      }
+
+      // Google Tasks Sync Helper Functions
+      function setSyncButtonsBusy(busy) {
+        ['syncTasksBtn', 'bannerSyncBtn', 'remSyncBtn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.disabled = busy;
+          if (id === 'bannerSyncBtn') el.textContent = busy ? '⏳...' : '🔄 Sync';
+          else if (id === 'remSyncBtn') el.textContent = busy ? '⏳ Syncing...' : '🔄 Sync Google Tasks';
+          else el.textContent = busy ? '⏳ Syncing...' : '🔄 Sync Tasks';
+        });
+      }
+
+      async function syncFromGoogleTasks(silent) {
+        if (!isSyncConfigured()) {
+          if (!silent) showToast('I-paste anay ang imo Apps Script URL sa GOOGLE_TASKS_SYNC_URL.', 'error');
+          return;
+        }
+        setSyncButtonsBusy(true);
+        updateSyncBadge('SYNCING...', 'badge-soon');
+        try {
+          const res = await fetch(GOOGLE_TASKS_SYNC_URL + '?action=list', { method: 'GET' });
+          const data = await res.json();
+          if (!data || !data.ok || !Array.isArray(data.reminders)) {
+            throw new Error((data && data.error) || 'Invalid response');
+          }
+          state.reminders = data.reminders;
+          saveState();
+          renderBannerAndReminders();
+          updateSyncBadge('SYNCED', 'badge-paid');
+          if (!silent) showToast(`Synced ${data.reminders.length} tasks from Google Tasks!`, 'success');
+        } catch (err) {
+          updateSyncBadge('SYNC ERROR', 'badge-overdue');
+          if (!silent) showToast('Google Tasks sync failed: ' + err.message, 'error');
+        } finally {
+          setSyncButtonsBusy(false);
+        }
+      }
+
+      async function pushGoogleTaskAction(payload) {
+        if (!isSyncConfigured()) return null;
+        try {
+          const res = await fetch(GOOGLE_TASKS_SYNC_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return await res.json();
+        } catch (err) {
+          showToast('Saved locally, pero nag-error sa Google Tasks sync.', 'error');
+          return null;
+        }
+      }
 
       // Dynamic date defaults
       document.getElementById('headerSubtitle').innerHTML = `${escapeHtml(MONTH_LABEL)} <span class="badge badge-upcoming">Today: ${escapeHtml(TODAY_DATE)}</span>`;
@@ -1759,7 +1844,7 @@
 
         const listEl = document.getElementById('remindersList');
         if (!state.reminders.length) {
-          listEl.innerHTML = '<div class="empty">No reminders yet. Add one above!</div>';
+          listEl.innerHTML = '<div class="empty">No reminders yet. Add one above or click Sync!</div>';
           return;
         }
 
@@ -2158,6 +2243,11 @@
         renderReport();
       }
 
+      // Sync Buttons
+      document.getElementById('syncTasksBtn').addEventListener('click', () => syncFromGoogleTasks(false));
+      document.getElementById('bannerSyncBtn').addEventListener('click', () => syncFromGoogleTasks(false));
+      document.getElementById('remSyncBtn').addEventListener('click', () => syncFromGoogleTasks(false));
+
       // Tab Switching & Quick-Add FAB
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -2170,50 +2260,74 @@
         setTimeout(() => document.getElementById('dDesc').focus(), 200);
       });
 
-      // Reminders Events
-      document.getElementById('reminderForm').addEventListener('submit', (e) => {
+      // Reminders Events (with Google Tasks Sync)
+      document.getElementById('reminderForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        state.reminders.push({
-          id: 'r_' + Date.now(),
-          title: document.getElementById('remTitle').value.trim(),
-          date: document.getElementById('remDate').value || TODAY_DATE,
-          time: document.getElementById('remTime').value || '',
-          note: document.getElementById('remNote').value.trim(),
-          done: false
-        });
+        const title = document.getElementById('remTitle').value.trim();
+        const date = document.getElementById('remDate').value || TODAY_DATE;
+        const time = document.getElementById('remTime').value || '';
+        const note = document.getElementById('remNote').value.trim();
+
+        const newRem = { id: 'r_' + Date.now(), title, date, time, note, done: false };
+        state.reminders.push(newRem);
         saveState();
         e.target.reset();
         document.getElementById('remDate').value = TODAY_DATE;
         document.getElementById('remTime').value = '08:00';
         renderBannerAndReminders();
-        showToast('Reminder added!', 'success');
+
+        if (isSyncConfigured()) {
+          showToast('Adding & syncing to Google Tasks...', '');
+          const resp = await pushGoogleTaskAction({ action: 'add', title, date, note });
+          if (resp && resp.ok && resp.id) {
+            newRem.id = resp.id;
+            saveState();
+            renderBannerAndReminders();
+            showToast('Reminder added & synced to Google Tasks!', 'success');
+          }
+        } else {
+          showToast('Reminder added locally!', 'success');
+        }
       });
 
-      document.getElementById('remindersList').addEventListener('change', (e) => {
+      document.getElementById('remindersList').addEventListener('change', async (e) => {
         if (e.target.dataset.action === 'toggle-rem') {
           const rem = state.reminders.find(r => r.id === e.target.dataset.id);
           if (rem) {
             rem.done = e.target.checked;
             saveState();
             renderBannerAndReminders();
+            if (isSyncConfigured() && !rem.id.startsWith('r_')) {
+              await pushGoogleTaskAction({ action: 'toggle', id: rem.id, done: rem.done });
+            }
           }
         }
       });
 
-      document.getElementById('remindersList').addEventListener('click', (e) => {
+      document.getElementById('remindersList').addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action="delete-rem"]');
         if (!btn) return;
-        state.reminders = state.reminders.filter(r => r.id !== btn.dataset.id);
+        const id = btn.dataset.id;
+        state.reminders = state.reminders.filter(r => r.id !== id);
         saveState();
         renderBannerAndReminders();
         showToast('Reminder deleted.');
+        if (isSyncConfigured() && !id.startsWith('r_')) {
+          await pushGoogleTaskAction({ action: 'delete', id });
+        }
       });
 
-      document.getElementById('clearDoneRemBtn').addEventListener('click', () => {
+      document.getElementById('clearDoneRemBtn').addEventListener('click', async () => {
+        const toDelete = state.reminders.filter(r => r.done && !r.id.startsWith('r_'));
         state.reminders = state.reminders.filter(r => !r.done);
         saveState();
         renderBannerAndReminders();
         showToast('Completed reminders cleared.');
+        if (isSyncConfigured() && toDelete.length) {
+          for (const rem of toDelete) {
+            await pushGoogleTaskAction({ action: 'delete', id: rem.id });
+          }
+        }
       });
 
       // Dashboard quick Mark Paid
@@ -2591,6 +2705,10 @@
       });
 
       renderAll();
+      // Auto-sync on load if URL is already set
+      if (isSyncConfigured()) {
+        syncFromGoogleTasks(true);
+      }
     })();
   </script>
 </body>
