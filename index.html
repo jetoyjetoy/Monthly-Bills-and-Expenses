@@ -485,6 +485,55 @@
       margin-top: 2px;
     }
 
+    /* RCBC Bank Card Highlight */
+    .rcbc-card {
+      background: linear-gradient(135deg, var(--primary-soft) 0%, var(--surface) 60%);
+      border: 1px solid var(--border-strong);
+      border-left: 5px solid var(--primary);
+    }
+
+    .rcbc-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .rcbc-stats { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .rcbc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+
+    .rcbc-strip.short {
+      background: var(--rose-surface);
+      border-color: var(--rose-border);
+    }
+
+    .rcbc-strip.ok {
+      background: var(--green-bg);
+      border-color: rgba(5, 150, 105, 0.3);
+      color: var(--green-text);
+    }
+
+    [data-theme="dark"] .rcbc-strip.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
     /* Progress Bars */
     .progress-wrap {
       margin-bottom: 16px;
@@ -1102,14 +1151,14 @@
       </div>
     </section>
 
-    <!-- Urgent Cheque Funding Alert Banner (auto-shows when any cheque is overdue, due soon, or unfunded) -->
+    <!-- Urgent RCBC / Cheque Funding Alert Banner -->
     <section id="chequeAlertBanner" class="cheque-alert-banner hidden">
       <div class="reminder-left">
-        <div class="reminder-label" id="chequeAlertLabel">Cheque Funding Alert</div>
+        <div class="reminder-label" id="chequeAlertLabel">RCBC Cheque Funding Alert</div>
         <div id="chequeAlertText" class="reminder-text"></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-danger-outline btn-sm" data-goto-tab="cheques">Open Cheques</button>
+        <button type="button" class="btn btn-danger-outline btn-sm" data-goto-tab="cheques">Open RCBC &amp; Cheques</button>
       </div>
     </section>
 
@@ -1153,7 +1202,7 @@
     <div class="tabs-wrap">
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="dashboard" type="button">📊 Dashboard</button>
-        <button class="tab-btn" data-tab="cheques" type="button">🏦 Cheques <span id="chequeTabCount" class="badge badge-upcoming">0</span></button>
+        <button class="tab-btn" data-tab="cheques" type="button">🏦 RCBC &amp; Cheques <span id="chequeTabCount" class="badge badge-upcoming">0</span></button>
         <button class="tab-btn" data-tab="reminders" type="button">🔔 Reminders <span id="remTabCount" class="badge badge-soon">0</span></button>
         <button class="tab-btn" data-tab="bills" type="button">🧾 Monthly Bills</button>
         <button class="tab-btn" data-tab="daily" type="button">💸 Daily Expenses</button>
@@ -1226,15 +1275,28 @@
         </div>
       </div>
 
-      <!-- Cheque Due Alerts Card on Dashboard -->
+      <!-- RCBC Balance & Cheque Coverage Card on Dashboard -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Upcoming &amp; Unfunded Cheques</div>
-            <div id="dashChequeSub" class="card-subtitle">Track post-dated cheques and fund your bank account before due dates.</div>
+            <div class="card-title">RCBC Balance &amp; Pending Cheques</div>
+            <div id="dashChequeSub" class="card-subtitle">Live coverage check for your issued cheques.</div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" data-goto-tab="cheques">Manage Cheques</button>
+          <button type="button" class="btn btn-outline btn-sm" data-goto-tab="cheques">Manage RCBC &amp; Cheques</button>
         </div>
+
+        <div id="dashRcbcStrip" class="rcbc-strip">
+          <div>
+            <strong>RCBC Balance:</strong> <span id="dashRcbcBal" style="font-weight:800;">₱0.00</span>
+            &nbsp;•&nbsp;
+            <strong>Pending RCBC Cheques:</strong> <span id="dashRcbcPending" style="font-weight:800;">₱0.00</span>
+          </div>
+          <div>
+            <strong>After Cheques:</strong> <span id="dashRcbcAfter" style="font-weight:800;">₱0.00</span>
+            <span id="dashRcbcBadge" class="badge badge-upcoming" style="margin-left:6px;">NO CHEQUES</span>
+          </div>
+        </div>
+
         <div id="dashChequesList"></div>
       </div>
 
@@ -1263,13 +1325,98 @@
       </div>
     </section>
 
-    <!-- TAB: CHEQUES & BANK FUNDING REMINDERS -->
+    <!-- TAB: RCBC BANK & CHEQUES -->
     <section id="tab-cheques" class="tab-panel">
+      <!-- RCBC Bank Account Summary Card -->
+      <div class="card rcbc-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏦 RCBC Bank Account</div>
+            <div id="rcbcSubtitle" class="card-subtitle">Starting balance + Deposits − Withdrawals / Cleared Cheques</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="editRcbcBalanceBtn" type="button" class="btn btn-outline btn-sm">Set Starting Balance</button>
+          </div>
+        </div>
+
+        <div class="rcbc-stats">
+          <div class="mini-stat">
+            <div class="label text-primary">Current Balance</div>
+            <div id="rcbcCurrentBal" class="val text-primary">₱0.00</div>
+            <div id="rcbcStartingSub" class="kpi-sub">Starting: ₱0.00</div>
+          </div>
+          <div class="mini-stat" style="border-color:var(--amber-border);">
+            <div class="label text-amber">Pending RCBC Cheques</div>
+            <div id="rcbcPendingAmt" class="val text-amber">₱0.00</div>
+            <div id="rcbcPendingSub" class="kpi-sub">0 cheques</div>
+          </div>
+          <div class="mini-stat" id="rcbcAfterCard">
+            <div class="label" id="rcbcAfterLabel">Balance After Cheques</div>
+            <div id="rcbcAfterAmt" class="val">₱0.00</div>
+            <div id="rcbcAfterSub" class="kpi-sub">Projected</div>
+          </div>
+          <div class="mini-stat" style="border-color:rgba(16,185,129,0.35);">
+            <div class="label text-green">Net Bank Flow</div>
+            <div id="rcbcNetFlow" class="val text-green">₱0.00</div>
+            <div id="rcbcTxCountSub" class="kpi-sub">0 transactions</div>
+          </div>
+        </div>
+
+        <div id="rcbcCoverageBanner" class="rcbc-strip ok">
+          <span id="rcbcCoverageText"><strong>Status:</strong> All pending RCBC cheques are covered by your current balance.</span>
+        </div>
+      </div>
+
+      <!-- Add RCBC Bank Transaction -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Log RCBC Bank Transaction</div>
+            <div class="card-subtitle">Record deposits, withdrawals, transfers, or bank fees to keep your live cheque coverage accurate.</div>
+          </div>
+        </div>
+
+        <form id="bankTxForm">
+          <div class="form-grid cols-3">
+            <div class="field">
+              <label for="btDate">Date</label>
+              <input id="btDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="btType">Transaction Type</label>
+              <select id="btType">
+                <option value="Deposit">Deposit (+)</option>
+                <option value="Withdrawal">Withdrawal (−)</option>
+                <option value="Cheque Cleared">Cheque Cleared (−)</option>
+                <option value="Transfer Out">Transfer Out (−)</option>
+                <option value="Bank Fee">Bank Fee (−)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="btAmount">Amount (₱)</label>
+              <input id="btAmount" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+            <div class="field span-2">
+              <label for="btDesc">Description</label>
+              <input id="btDesc" type="text" placeholder="e.g. Store sales deposit, ATM withdrawal, fund transfer" required />
+            </div>
+            <div class="field">
+              <label for="btNotes">Notes (Optional)</label>
+              <input id="btNotes" type="text" placeholder="Reference no. or note" />
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn btn-green" style="width:100%;">+ Save RCBC Transaction</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Add Post-Dated / Issued Cheque -->
       <div class="card">
         <div class="card-header">
           <div>
             <div class="card-title">Add Post-Dated / Issued Cheque</div>
-            <div class="card-subtitle">Log issued cheques so you get alerts before due dates and keep your bank account funded.</div>
+            <div class="card-subtitle">RCBC cheques automatically check against your live RCBC balance in due-date order.</div>
           </div>
         </div>
 
@@ -1285,14 +1432,14 @@
             </div>
             <div class="field">
               <label for="cBank">Bank / Account</label>
-              <input id="cBank" type="text" list="bankSuggestions" placeholder="e.g. BDO, BPI, Metrobank" required />
+              <input id="cBank" type="text" list="bankSuggestions" value="RCBC" placeholder="RCBC" required />
               <datalist id="bankSuggestions">
+                <option value="RCBC"></option>
                 <option value="BDO"></option>
                 <option value="BPI"></option>
                 <option value="Metrobank"></option>
                 <option value="Landbank"></option>
                 <option value="UnionBank"></option>
-                <option value="RCBC"></option>
                 <option value="China Bank"></option>
                 <option value="PNB"></option>
                 <option value="Security Bank"></option>
@@ -1311,10 +1458,10 @@
               <input id="cNotes" type="text" placeholder="Optional details or deposit reminder" />
             </div>
             <div class="field">
-              <label for="cFunded">Bank Funding Status</label>
+              <label for="cFunded">Manual Funded Flag</label>
               <label class="checkbox-inline" for="cFunded">
                 <input id="cFunded" type="checkbox" />
-                <span>Bank already funded</span>
+                <span>Marked funded</span>
               </label>
             </div>
           </div>
@@ -1324,11 +1471,12 @@
         </form>
       </div>
 
+      <!-- Cheque Tracker & Funding Checklist -->
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Cheque Tracker &amp; Funding Checklist</div>
-            <div id="chequesSubtitle" class="card-subtitle">0 Pending • 0 Needs Funding • 0 Cleared</div>
+            <div class="card-title">Cheque Tracker &amp; Live RCBC Coverage</div>
+            <div id="chequesSubtitle" class="card-subtitle">0 Pending • 0 Short • 0 Cleared</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button id="syncDueChequesBtn" type="button" class="btn btn-green btn-sm">🔔 Push Unfunded to Tasks</button>
@@ -1363,13 +1511,33 @@
           <select id="chequeFilter" aria-label="Filter cheques">
             <option value="all">All Cheques</option>
             <option value="pending">Pending Only</option>
-            <option value="unfunded">Needs Funding Only</option>
+            <option value="unfunded">Unfunded / Short Only</option>
             <option value="due7">Due in 7 Days / Overdue</option>
             <option value="cleared">Cleared Only</option>
           </select>
         </div>
 
         <div id="chequesList"></div>
+      </div>
+
+      <!-- RCBC Transaction History -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">RCBC Transaction History</div>
+            <div class="card-subtitle">All recorded deposits, withdrawals, transfers, fees, and cleared cheques.</div>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <input id="bankTxSearch" type="search" placeholder="Search description or notes..." />
+          <select id="bankTxFilter" aria-label="Filter RCBC transactions">
+            <option value="all">All Transactions</option>
+            <option value="Deposit">Deposits Only</option>
+            <option value="out">Deductions Only</option>
+            <option value="Cheque Cleared">Cleared Cheques</option>
+          </select>
+        </div>
+        <div id="bankTxList"></div>
       </div>
     </section>
 
@@ -1634,6 +1802,72 @@
   <button id="fabQuickExpense" type="button" class="fab" aria-label="Quick add daily expense">
     + Expense
   </button>
+
+  <!-- Set RCBC Starting Balance Modal -->
+  <div id="rcbcBalanceModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Set RCBC Starting Balance</div>
+      <form id="rcbcBalanceForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="rbAmount">Starting Balance (₱)</label>
+            <input id="rbAmount" type="number" step="0.01" required placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label for="rbDate">As of Date</label>
+            <input id="rbDate" type="date" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelRcbcBalBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Balance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Bank Transaction Modal -->
+  <div id="bankTxEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-title">Edit RCBC Transaction</div>
+      <form id="bankTxEditForm">
+        <input id="ebtId" type="hidden" />
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="ebtDate">Date</label>
+            <input id="ebtDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="ebtType">Type</label>
+            <select id="ebtType">
+              <option value="Deposit">Deposit (+)</option>
+              <option value="Withdrawal">Withdrawal (−)</option>
+              <option value="Cheque Cleared">Cheque Cleared (−)</option>
+              <option value="Transfer Out">Transfer Out (−)</option>
+              <option value="Bank Fee">Bank Fee (−)</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="ebtDesc">Description</label>
+            <input id="ebtDesc" type="text" required />
+          </div>
+          <div class="field">
+            <label for="ebtAmount">Amount (₱)</label>
+            <input id="ebtAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div class="field">
+            <label for="ebtNotes">Notes</label>
+            <input id="ebtNotes" type="text" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="deleteBankTxModalBtn" type="button" class="btn btn-danger-outline btn-sm">Delete</button>
+          <button id="cancelBankTxEditBtn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-green btn-sm">Update Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Edit Cheque Modal -->
   <div id="chequeEditModal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1909,6 +2143,10 @@
         return Math.round((target - today) / 86400000);
       }
 
+      function isRcbcBank(bankName) {
+        return String(bankName || '').trim().toLowerCase().includes('rcbc');
+      }
+
       const TODAY_DATE = getLocalToday();
       const TODAY_DAY = new Date().getDate();
       const MONTH_LABEL = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -1950,7 +2188,9 @@
           dailyExpenses: [],
           incomeLogs: JSON.parse(JSON.stringify(DEFAULT_INCOME)),
           reminders: JSON.parse(JSON.stringify(DEFAULT_REMINDERS)),
-          cheques: []
+          cheques: [],
+          bankAccount: { name: 'RCBC', startingBalance: 0, asOfDate: TODAY_DATE },
+          bankTransactions: []
         };
       }
 
@@ -2031,6 +2271,7 @@
       document.getElementById('pDatePaid').value = TODAY_DATE;
       document.getElementById('remDate').value = TODAY_DATE;
       document.getElementById('cDueDate').value = TODAY_DATE;
+      document.getElementById('btDate').value = TODAY_DATE;
 
       function loadState() {
         try {
@@ -2045,6 +2286,12 @@
           }
           if (!Array.isArray(parsed.cheques)) {
             parsed.cheques = [];
+          }
+          if (!parsed.bankAccount || typeof parsed.bankAccount !== 'object') {
+            parsed.bankAccount = { name: 'RCBC', startingBalance: 0, asOfDate: TODAY_DATE };
+          }
+          if (!Array.isArray(parsed.bankTransactions)) {
+            parsed.bankTransactions = [];
           }
           return parsed;
         } catch (err) {
@@ -2107,6 +2354,42 @@
         return { label: 'UPCOMING', cls: 'badge-soon', rank: 2 };
       }
 
+      function computeRcbcMetrics() {
+        const startingBalance = Number((state.bankAccount && state.bankAccount.startingBalance) || 0);
+        const txs = state.bankTransactions || [];
+        let netFlow = 0;
+        txs.forEach(t => {
+          const amt = Number(t.amount || 0);
+          if (t.type === 'Deposit') netFlow += amt;
+          else netFlow -= amt;
+        });
+        const currentBalance = startingBalance + netFlow;
+
+        // Pending RCBC cheques ordered chronologically by due date
+        const pendingRcbc = (state.cheques || [])
+          .filter(c => c.status !== 'Cleared' && isRcbcBank(c.bank))
+          .sort((a, b) => String(a.dueDate || '9999-99-99').localeCompare(String(b.dueDate || '9999-99-99')));
+
+        const pendingRcbcTotal = pendingRcbc.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const afterCheques = currentBalance - pendingRcbcTotal;
+
+        // Running coverage map per cheque ID
+        let running = currentBalance;
+        const coverageMap = {};
+        let shortCount = 0;
+        pendingRcbc.forEach(c => {
+          running -= Number(c.amount || 0);
+          if (running >= 0) {
+            coverageMap[c.id] = { covered: true, remaining: running, shortfall: 0 };
+          } else {
+            shortCount += 1;
+            coverageMap[c.id] = { covered: false, remaining: running, shortfall: Math.abs(running) };
+          }
+        });
+
+        return { startingBalance, netFlow, currentBalance, pendingRcbc, pendingRcbcTotal, afterCheques, coverageMap, shortCount };
+      }
+
       function showToast(msg, type) {
         const wrap = document.getElementById('toastWrap');
         const el = document.createElement('div');
@@ -2126,65 +2409,154 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function renderRcbcTransactions() {
+        const listEl = document.getElementById('bankTxList');
+        const query = document.getElementById('bankTxSearch').value.trim().toLowerCase();
+        const filterVal = document.getElementById('bankTxFilter').value;
+
+        const filtered = (state.bankTransactions || []).filter(t => {
+          const matchQuery = !query ||
+            (t.desc && t.desc.toLowerCase().includes(query)) ||
+            (t.type && t.type.toLowerCase().includes(query)) ||
+            (t.notes && t.notes.toLowerCase().includes(query));
+          if (!matchQuery) return false;
+          if (filterVal === 'Deposit') return t.type === 'Deposit';
+          if (filterVal === 'out') return t.type !== 'Deposit';
+          if (filterVal === 'Cheque Cleared') return t.type === 'Cheque Cleared';
+          return true;
+        });
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty">No RCBC bank transactions recorded yet. Add a deposit or withdrawal above to track your live balance.</div>';
+          return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        listEl.innerHTML = sorted.map(t => {
+          const isDeposit = t.type === 'Deposit';
+          const badgeCls = isDeposit ? 'badge-paid' : (t.type === 'Cheque Cleared' ? 'badge-soon' : 'badge-overdue');
+          return `
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">${escapeHtml(t.desc)} <span class="badge ${badgeCls}">${escapeHtml(t.type)}</span></div>
+                <div class="list-meta">${escapeHtml(t.date)}${t.notes ? ' • ' + escapeHtml(t.notes) : ''}</div>
+              </div>
+              <div class="list-actions">
+                <div class="list-amount ${isDeposit ? 'text-green' : 'text-red'}">${isDeposit ? '+' : '-'}${formatPHP(t.amount)}</div>
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit-bank-tx" data-id="${escapeHtml(t.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-bank-tx" data-id="${escapeHtml(t.id)}">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderChequeAlertBannerAndTab() {
+        const m = computeRcbcMetrics();
         const cheques = state.cheques || [];
         const pending = cheques.filter(c => c.status !== 'Cleared');
-        const unfunded = pending.filter(c => !c.funded);
         const cleared = cheques.filter(c => c.status === 'Cleared');
         const due7 = pending.filter(c => {
           const d = daysFromToday(c.dueDate);
           return d !== null && d <= 7;
         });
 
+        // A cheque is considered "needs funding" if:
+        // - It is an RCBC cheque and live balance doesn't cover it, OR
+        // - It is a non-RCBC cheque and manually not marked funded
+        const needsFunding = pending.filter(c => {
+          if (isRcbcBank(c.bank)) {
+            return m.coverageMap[c.id] && !m.coverageMap[c.id].covered;
+          }
+          return !c.funded;
+        });
+
+        // Tab badge
         const tabCount = document.getElementById('chequeTabCount');
         tabCount.textContent = String(pending.length);
-        if (unfunded.some(c => (daysFromToday(c.dueDate) ?? 99) <= 3)) {
+        if (m.afterCheques < 0 || needsFunding.some(c => (daysFromToday(c.dueDate) ?? 99) <= 3)) {
           tabCount.className = 'badge badge-overdue';
-        } else if (unfunded.length > 0) {
+        } else if (needsFunding.length > 0) {
           tabCount.className = 'badge badge-soon';
         } else {
           tabCount.className = 'badge badge-upcoming';
         }
 
-        // Urgent Banner above KPIs
-        const banner = document.getElementById('chequeAlertBanner');
-        const urgent = unfunded
-          .map(c => ({ c, a: getChequeAlert(c) }))
-          .filter(x => x.a.diff <= 7)
-          .sort((a, b) => a.a.diff - b.a.diff);
+        // RCBC Bank Card Metrics
+        document.getElementById('rcbcCurrentBal').textContent = formatPHP(m.currentBalance);
+        document.getElementById('rcbcCurrentBal').className = 'val ' + (m.currentBalance >= 0 ? 'text-primary' : 'text-red');
+        document.getElementById('rcbcStartingSub').textContent = `Starting: ${formatPHP(m.startingBalance)} (${(state.bankAccount && state.bankAccount.asOfDate) || TODAY_DATE})`;
 
-        if (urgent.length > 0) {
-          const totalUrgent = urgent.reduce((s, x) => s + Number(x.c.amount || 0), 0);
-          const first = urgent[0];
+        document.getElementById('rcbcPendingAmt').textContent = formatPHP(m.pendingRcbcTotal);
+        document.getElementById('rcbcPendingSub').textContent = `${m.pendingRcbc.length} cheque${m.pendingRcbc.length === 1 ? '' : 's'}`;
+
+        document.getElementById('rcbcAfterAmt').textContent = formatPHP(m.afterCheques);
+        document.getElementById('rcbcAfterCard').style.borderColor = m.afterCheques < 0 ? 'var(--rose-border)' : 'rgba(16,185,129,0.35)';
+        document.getElementById('rcbcAfterLabel').className = 'label ' + (m.afterCheques < 0 ? 'text-red' : 'text-green');
+        document.getElementById('rcbcAfterAmt').className = 'val ' + (m.afterCheques < 0 ? 'text-red' : 'text-green');
+        document.getElementById('rcbcAfterSub').textContent = m.afterCheques < 0 ? 'Shortfall — deposit needed' : 'Buffer remaining';
+
+        document.getElementById('rcbcNetFlow').textContent = (m.netFlow >= 0 ? '+' : '') + formatPHP(m.netFlow);
+        document.getElementById('rcbcNetFlow').className = 'val ' + (m.netFlow >= 0 ? 'text-green' : 'text-red');
+        document.getElementById('rcbcTxCountSub').textContent = `${(state.bankTransactions || []).length} transactions`;
+
+        const covBanner = document.getElementById('rcbcCoverageBanner');
+        const covText = document.getElementById('rcbcCoverageText');
+        if (m.pendingRcbc.length === 0) {
+          covBanner.className = 'rcbc-strip';
+          covText.innerHTML = `<strong>RCBC Status:</strong> Current balance is <strong>${formatPHP(m.currentBalance)}</strong>. No pending RCBC cheques.`;
+        } else if (m.afterCheques < 0) {
+          covBanner.className = 'rcbc-strip short';
+          covText.innerHTML = `<strong class="text-red">WARNING — Deposit Needed:</strong> You are short by <strong class="text-red">${formatPHP(Math.abs(m.afterCheques))}</strong> in RCBC to cover all ${m.pendingRcbc.length} pending cheque${m.pendingRcbc.length > 1 ? 's' : ''}.`;
+        } else {
+          covBanner.className = 'rcbc-strip ok';
+          covText.innerHTML = `<strong>COVERED:</strong> Your RCBC balance covers all ${m.pendingRcbc.length} pending cheque${m.pendingRcbc.length > 1 ? 's' : ''} with <strong>${formatPHP(m.afterCheques)}</strong> left over.`;
+        }
+
+        // Urgent Top Alert Banner (visible on ALL tabs)
+        const banner = document.getElementById('chequeAlertBanner');
+        if (m.afterCheques < 0) {
+          const firstShort = m.pendingRcbc.find(c => m.coverageMap[c.id] && !m.coverageMap[c.id].covered);
           banner.classList.remove('hidden');
-          document.getElementById('chequeAlertLabel').textContent = `Bank Funding Alert (${urgent.length} unfunded cheque${urgent.length > 1 ? 's' : ''} due soon)`;
+          document.getElementById('chequeAlertLabel').textContent = `RCBC Bank Shortfall Alert`;
           document.getElementById('chequeAlertText').textContent =
-            `Total needed in bank: ${formatPHP(totalUrgent)} • Next: ${first.c.payee} (${first.c.bank}${first.c.number ? ' #' + first.c.number : ''}) — ${formatPHP(first.c.amount)} on ${first.c.dueDate} (${first.a.label})`;
+            `Deposit ${formatPHP(Math.abs(m.afterCheques))} into RCBC to cover pending cheques. Balance: ${formatPHP(m.currentBalance)} | Pending RCBC Cheques: ${formatPHP(m.pendingRcbcTotal)}${firstShort ? ` • First short cheque: ${firstShort.payee} (${firstShort.dueDate})` : ''}`;
+        } else if (needsFunding.some(c => (daysFromToday(c.dueDate) ?? 99) <= 7)) {
+          const urgentOther = needsFunding.filter(c => (daysFromToday(c.dueDate) ?? 99) <= 7);
+          const totalUrgent = urgentOther.reduce((s, c) => s + Number(c.amount || 0), 0);
+          banner.classList.remove('hidden');
+          document.getElementById('chequeAlertLabel').textContent = `Cheque Funding Alert (${urgentOther.length} due soon)`;
+          document.getElementById('chequeAlertText').textContent =
+            `Total unfunded amount due within 7 days: ${formatPHP(totalUrgent)} • Next: ${urgentOther[0].payee} (${urgentOther[0].bank}) on ${urgentOther[0].dueDate}.`;
         } else {
           banner.classList.add('hidden');
         }
 
-        // Stats
-        const unfundedAmt = unfunded.reduce((s, c) => s + Number(c.amount || 0), 0);
-        const due7Amt = due7.reduce((s, c) => s + Number(c.amount || 0), 0);
-        const pendingAmt = pending.reduce((s, c) => s + Number(c.amount || 0), 0);
-        const clearedAmt = cleared.reduce((s, c) => s + Number(c.amount || 0), 0);
+        // Dashboard RCBC strip
+        const dashStrip = document.getElementById('dashRcbcStrip');
+        const dashBadge = document.getElementById('dashRcbcBadge');
+        document.getElementById('dashRcbcBal').textContent = formatPHP(m.currentBalance);
+        document.getElementById('dashRcbcPending').textContent = formatPHP(m.pendingRcbcTotal);
+        document.getElementById('dashRcbcAfter').textContent = formatPHP(m.afterCheques);
+        if (m.pendingRcbc.length === 0) {
+          dashStrip.className = 'rcbc-strip';
+          dashBadge.className = 'badge badge-upcoming';
+          dashBadge.textContent = 'NO CHEQUES';
+        } else if (m.afterCheques < 0) {
+          dashStrip.className = 'rcbc-strip short';
+          dashBadge.className = 'badge badge-overdue';
+          dashBadge.textContent = `SHORT ${formatPHP(Math.abs(m.afterCheques))}`;
+        } else {
+          dashStrip.className = 'rcbc-strip ok';
+          dashBadge.className = 'badge badge-paid';
+          dashBadge.textContent = 'COVERED';
+        }
 
-        document.getElementById('chStatUnfunded').textContent = formatPHP(unfundedAmt);
-        document.getElementById('chStatUnfundedSub').textContent = `${unfunded.length} cheque${unfunded.length === 1 ? '' : 's'}`;
-        document.getElementById('chStatDueSoon').textContent = formatPHP(due7Amt);
-        document.getElementById('chStatDueSoonSub').textContent = `${due7.length} cheque${due7.length === 1 ? '' : 's'}`;
-        document.getElementById('chStatPending').textContent = formatPHP(pendingAmt);
-        document.getElementById('chStatPendingSub').textContent = `${pending.length} cheque${pending.length === 1 ? '' : 's'}`;
-        document.getElementById('chStatCleared').textContent = formatPHP(clearedAmt);
-        document.getElementById('chStatClearedSub').textContent = `${cleared.length} cheque${cleared.length === 1 ? '' : 's'}`;
-        document.getElementById('chequesSubtitle').textContent = `${pending.length} Pending • ${unfunded.length} Needs Funding • ${cleared.length} Cleared`;
-
-        // Dashboard card
+        // Dashboard Cheques List
         const dashSub = document.getElementById('dashChequeSub');
         const dashList = document.getElementById('dashChequesList');
         dashSub.textContent = pending.length
-          ? `${unfunded.length} unfunded (${formatPHP(unfundedAmt)} needed in bank)`
+          ? `${pending.length} pending cheque${pending.length > 1 ? 's' : ''} • ${needsFunding.length} short/unfunded`
           : 'No pending cheques right now.';
 
         const dashItems = pending
@@ -2192,25 +2564,48 @@
           .sort((a, b) => a.a.rank - b.a.rank || String(a.c.dueDate || '').localeCompare(String(b.c.dueDate || '')));
 
         if (!dashItems.length) {
-          dashList.innerHTML = '<div class="empty">No pending cheques. Add one in the Cheques tab before issuing or when due dates come up.</div>';
+          dashList.innerHTML = '<div class="empty">No pending cheques. Add one in the RCBC &amp; Cheques tab.</div>';
         } else {
-          dashList.innerHTML = dashItems.slice(0, 5).map(({ c, a }) => `
-            <div class="list-row">
-              <div class="list-main">
-                <div class="list-title">
-                  ${escapeHtml(c.payee)}
-                  <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
-                  <span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>
+          dashList.innerHTML = dashItems.slice(0, 5).map(({ c, a }) => {
+            const cov = isRcbcBank(c.bank) ? m.coverageMap[c.id] : null;
+            const badgeHtml = cov
+              ? (cov.covered
+                  ? `<span class="badge badge-paid">COVERED</span>`
+                  : `<span class="badge badge-overdue">SHORT ${formatPHP(cov.shortfall)}</span>`)
+              : `<span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>`;
+            return `
+              <div class="list-row">
+                <div class="list-main">
+                  <div class="list-title">
+                    ${escapeHtml(c.payee)}
+                    <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="list-meta">${escapeHtml(c.bank)}${c.number ? ' • #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}</div>
                 </div>
-                <div class="list-meta">${escapeHtml(c.bank)}${c.number ? ' • #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}</div>
+                <div class="list-actions">
+                  <div class="list-amount ${cov ? (cov.covered ? 'text-green' : 'text-red') : (c.funded ? 'text-green' : 'text-red')}">${formatPHP(c.amount)}</div>
+                </div>
               </div>
-              <div class="list-actions">
-                <div class="list-amount ${c.funded ? 'text-green' : 'text-red'}">${formatPHP(c.amount)}</div>
-                <button type="button" class="btn btn-outline btn-sm" data-dash-cheque-fund="${escapeHtml(c.id)}">${c.funded ? 'Unfund' : 'Mark Funded'}</button>
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
+
+        // Cheque Stats on Cheques Tab
+        const unfundedAmt = needsFunding.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const due7Amt = due7.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const pendingAmt = pending.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const clearedAmt = cleared.reduce((s, c) => s + Number(c.amount || 0), 0);
+
+        document.getElementById('chStatUnfunded').textContent = formatPHP(unfundedAmt);
+        document.getElementById('chStatUnfundedSub').textContent = `${needsFunding.length} cheque${needsFunding.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatDueSoon').textContent = formatPHP(due7Amt);
+        document.getElementById('chStatDueSoonSub').textContent = `${due7.length} cheque${due7.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatPending').textContent = formatPHP(pendingAmt);
+        document.getElementById('chStatPendingSub').textContent = `${pending.length} cheque${pending.length === 1 ? '' : 's'}`;
+        document.getElementById('chStatCleared').textContent = formatPHP(clearedAmt);
+        document.getElementById('chStatClearedSub').textContent = `${cleared.length} cheque${cleared.length === 1 ? '' : 's'}`;
+        document.getElementById('chequesSubtitle').textContent = `${pending.length} Pending • ${needsFunding.length} Needs Funding / Short • ${cleared.length} Cleared`;
 
         // Cheques Tab List
         const listEl = document.getElementById('chequesList');
@@ -2224,8 +2619,11 @@
             (c.number && c.number.toLowerCase().includes(query)) ||
             (c.notes && c.notes.toLowerCase().includes(query));
           if (!matchQuery) return false;
+          const isShort = isRcbcBank(c.bank)
+            ? (m.coverageMap[c.id] && !m.coverageMap[c.id].covered)
+            : !c.funded;
           if (filterVal === 'pending') return c.status !== 'Cleared';
-          if (filterVal === 'unfunded') return c.status !== 'Cleared' && !c.funded;
+          if (filterVal === 'unfunded') return c.status !== 'Cleared' && isShort;
           if (filterVal === 'due7') return c.status !== 'Cleared' && (daysFromToday(c.dueDate) ?? 99) <= 7;
           if (filterVal === 'cleared') return c.status === 'Cleared';
           return true;
@@ -2233,54 +2631,67 @@
 
         if (!filtered.length) {
           listEl.innerHTML = '<div class="empty">No cheques match your filter.</div>';
-          return;
-        }
+        } else {
+          const sorted = [...filtered].sort((a, b) => {
+            const ra = getChequeAlert(a).rank;
+            const rb = getChequeAlert(b).rank;
+            if (ra !== rb) return ra - rb;
+            return String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+          });
 
-        const sorted = [...filtered].sort((a, b) => {
-          const ra = getChequeAlert(a).rank;
-          const rb = getChequeAlert(b).rank;
-          if (ra !== rb) return ra - rb;
-          return String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
-        });
+          listEl.innerHTML = sorted.map(c => {
+            const a = getChequeAlert(c);
+            const cov = (c.status !== 'Cleared' && isRcbcBank(c.bank)) ? m.coverageMap[c.id] : null;
+            const isShort = cov ? !cov.covered : (c.status !== 'Cleared' && !c.funded);
+            const badgeHtml = c.status !== 'Cleared'
+              ? (cov
+                  ? (cov.covered
+                      ? `<span class="badge badge-paid">RCBC COVERED</span>`
+                      : `<span class="badge badge-overdue">SHORT ${formatPHP(cov.shortfall)}</span>`)
+                  : `<span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>`)
+              : '';
+            const runningNote = cov
+              ? ` • Est. after clearing: ${formatPHP(cov.remaining)}`
+              : '';
 
-        listEl.innerHTML = sorted.map(c => {
-          const a = getChequeAlert(c);
-          const isUnfundedPending = c.status !== 'Cleared' && !c.funded;
-          return `
-            <div class="bill-item ${isUnfundedPending && a.diff <= 7 ? 'cheque-unfunded' : ''}">
-              <div class="bill-left">
-                <div>
-                  <div class="bill-name-row">
-                    <span>${escapeHtml(c.payee)}</span>
-                    <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
-                    ${c.status !== 'Cleared'
-                      ? `<span class="badge ${c.funded ? 'badge-paid' : 'badge-overdue'}">${c.funded ? 'FUNDED' : 'NEEDS FUNDING'}</span>`
-                      : ''}
-                  </div>
-                  <div class="bill-meta">
-                    ${escapeHtml(c.bank)}${c.number ? ' • Cheque #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}
-                    ${c.status === 'Cleared' && c.dateCleared ? ` • Cleared ${escapeHtml(c.dateCleared)}` : ''}
-                    ${c.notes ? ` • ${escapeHtml(c.notes)}` : ''}
+            return `
+              <div class="bill-item ${isShort ? 'cheque-unfunded' : ''}">
+                <div class="bill-left">
+                  <div>
+                    <div class="bill-name-row">
+                      <span>${escapeHtml(c.payee)}</span>
+                      <span class="badge ${a.cls}">${escapeHtml(a.label)}</span>
+                      ${badgeHtml}
+                    </div>
+                    <div class="bill-meta">
+                      ${escapeHtml(c.bank)}${c.number ? ' • Cheque #' + escapeHtml(c.number) : ''} • Due ${escapeHtml(c.dueDate)}${runningNote}
+                      ${c.status === 'Cleared' && c.dateCleared ? ` • Cleared ${escapeHtml(c.dateCleared)}` : ''}
+                      ${c.notes ? ` • ${escapeHtml(c.notes)}` : ''}
+                    </div>
                   </div>
                 </div>
+                <div class="bill-right">
+                  <div class="bill-amount ${c.status === 'Cleared' ? 'text-green' : (isShort ? 'text-red' : 'text-primary')}">${formatPHP(c.amount)}</div>
+                  ${c.status !== 'Cleared' ? `
+                    ${!isRcbcBank(c.bank) ? `
+                      <label class="fund-toggle-label">
+                        <input type="checkbox" ${c.funded ? 'checked' : ''} data-action="toggle-cheque-fund" data-id="${escapeHtml(c.id)}" />
+                        <span>Funded</span>
+                      </label>
+                    ` : ''}
+                    <button type="button" class="btn btn-green btn-sm" data-action="clear-cheque" data-id="${escapeHtml(c.id)}">Mark Cleared</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="push-cheque-task" data-id="${escapeHtml(c.id)}" title="Add reminder to Google Tasks">🔔 Remind</button>
+                  ` : `
+                    <button type="button" class="btn btn-outline btn-sm" data-action="unclear-cheque" data-id="${escapeHtml(c.id)}">Unmark</button>
+                  `}
+                  <button type="button" class="btn btn-outline btn-sm" data-action="edit-cheque" data-id="${escapeHtml(c.id)}">Edit</button>
+                </div>
               </div>
-              <div class="bill-right">
-                <div class="bill-amount ${c.status === 'Cleared' ? 'text-green' : (c.funded ? 'text-primary' : 'text-red')}">${formatPHP(c.amount)}</div>
-                ${c.status !== 'Cleared' ? `
-                  <label class="fund-toggle-label">
-                    <input type="checkbox" ${c.funded ? 'checked' : ''} data-action="toggle-cheque-fund" data-id="${escapeHtml(c.id)}" />
-                    <span>Funded</span>
-                  </label>
-                  <button type="button" class="btn btn-green btn-sm" data-action="clear-cheque" data-id="${escapeHtml(c.id)}">Mark Cleared</button>
-                  <button type="button" class="btn btn-outline btn-sm" data-action="push-cheque-task" data-id="${escapeHtml(c.id)}" title="Add reminder to Google Tasks">🔔 Remind</button>
-                ` : `
-                  <button type="button" class="btn btn-outline btn-sm" data-action="unclear-cheque" data-id="${escapeHtml(c.id)}">Unmark</button>
-                `}
-                <button type="button" class="btn btn-outline btn-sm" data-action="edit-cheque" data-id="${escapeHtml(c.id)}">Edit</button>
-              </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
+
+        renderRcbcTransactions();
       }
 
       function renderBannerAndReminders() {
@@ -2745,6 +3156,103 @@
         setTimeout(() => document.getElementById('dDesc').focus(), 200);
       });
 
+      // RCBC Starting Balance Modal
+      const rcbcBalanceModal = document.getElementById('rcbcBalanceModal');
+      document.getElementById('editRcbcBalanceBtn').addEventListener('click', () => {
+        document.getElementById('rbAmount').value = (state.bankAccount && state.bankAccount.startingBalance) || 0;
+        document.getElementById('rbDate').value = (state.bankAccount && state.bankAccount.asOfDate) || TODAY_DATE;
+        rcbcBalanceModal.classList.add('open');
+      });
+      function closeRcbcBalanceModal() { rcbcBalanceModal.classList.remove('open'); }
+      document.getElementById('cancelRcbcBalBtn').addEventListener('click', closeRcbcBalanceModal);
+      rcbcBalanceModal.addEventListener('click', (e) => { if (e.target === rcbcBalanceModal) closeRcbcBalanceModal(); });
+      document.getElementById('rcbcBalanceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.bankAccount = {
+          name: 'RCBC',
+          startingBalance: parseFloat(document.getElementById('rbAmount').value) || 0,
+          asOfDate: document.getElementById('rbDate').value || TODAY_DATE
+        };
+        saveState();
+        closeRcbcBalanceModal();
+        renderChequeAlertBannerAndTab();
+        showToast('RCBC starting balance updated!', 'success');
+      });
+
+      // RCBC Bank Transaction Form & Actions
+      document.getElementById('bankTxForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.bankTransactions.push({
+          id: 'bt_' + Date.now(),
+          date: document.getElementById('btDate').value || TODAY_DATE,
+          type: document.getElementById('btType').value,
+          desc: document.getElementById('btDesc').value.trim(),
+          amount: Math.max(0, parseFloat(document.getElementById('btAmount').value) || 0),
+          notes: document.getElementById('btNotes').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        document.getElementById('btDate').value = TODAY_DATE;
+        renderChequeAlertBannerAndTab();
+        showToast('RCBC transaction saved!', 'success');
+      });
+
+      document.getElementById('bankTxSearch').addEventListener('input', renderRcbcTransactions);
+      document.getElementById('bankTxFilter').addEventListener('change', renderRcbcTransactions);
+
+      const bankTxEditModal = document.getElementById('bankTxEditModal');
+      function openBankTxEditModal(tx) {
+        document.getElementById('ebtId').value = tx.id;
+        document.getElementById('ebtDate').value = tx.date;
+        document.getElementById('ebtType').value = tx.type;
+        document.getElementById('ebtDesc').value = tx.desc;
+        document.getElementById('ebtAmount').value = tx.amount;
+        document.getElementById('ebtNotes').value = tx.notes || '';
+        bankTxEditModal.classList.add('open');
+      }
+      function closeBankTxEditModal() { bankTxEditModal.classList.remove('open'); }
+      document.getElementById('cancelBankTxEditBtn').addEventListener('click', closeBankTxEditModal);
+      bankTxEditModal.addEventListener('click', (e) => { if (e.target === bankTxEditModal) closeBankTxEditModal(); });
+
+      document.getElementById('bankTxEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tx = state.bankTransactions.find(t => t.id === document.getElementById('ebtId').value);
+        if (!tx) return;
+        tx.date = document.getElementById('ebtDate').value || TODAY_DATE;
+        tx.type = document.getElementById('ebtType').value;
+        tx.desc = document.getElementById('ebtDesc').value.trim();
+        tx.amount = Math.max(0, parseFloat(document.getElementById('ebtAmount').value) || 0);
+        tx.notes = document.getElementById('ebtNotes').value.trim();
+        saveState();
+        closeBankTxEditModal();
+        renderChequeAlertBannerAndTab();
+        showToast('RCBC transaction updated!', 'success');
+      });
+
+      document.getElementById('deleteBankTxModalBtn').addEventListener('click', () => {
+        const id = document.getElementById('ebtId').value;
+        state.bankTransactions = state.bankTransactions.filter(t => t.id !== id);
+        saveState();
+        closeBankTxEditModal();
+        renderChequeAlertBannerAndTab();
+        showToast('RCBC transaction deleted.', 'success');
+      });
+
+      document.getElementById('bankTxList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'edit-bank-tx') {
+          const tx = state.bankTransactions.find(t => t.id === id);
+          if (tx) openBankTxEditModal(tx);
+        } else if (btn.dataset.action === 'delete-bank-tx') {
+          state.bankTransactions = state.bankTransactions.filter(t => t.id !== id);
+          saveState();
+          renderChequeAlertBannerAndTab();
+          showToast('RCBC transaction deleted.');
+        }
+      });
+
       // Cheque Form & Actions
       document.getElementById('chequeForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2752,7 +3260,7 @@
         const cheque = {
           id: 'c_' + Date.now(),
           payee: document.getElementById('cPayee').value.trim(),
-          bank: document.getElementById('cBank').value.trim(),
+          bank: document.getElementById('cBank').value.trim() || 'RCBC',
           number: document.getElementById('cNumber').value.trim(),
           dueDate,
           amount: Math.max(0, parseFloat(document.getElementById('cAmount').value) || 0),
@@ -2764,6 +3272,7 @@
         state.cheques.push(cheque);
         saveState();
         e.target.reset();
+        document.getElementById('cBank').value = 'RCBC';
         document.getElementById('cDueDate').value = TODAY_DATE;
         renderAll();
         showToast('Cheque reminder added!', 'success');
@@ -2773,34 +3282,28 @@
       document.getElementById('chequeFilter').addEventListener('change', renderChequeAlertBannerAndTab);
 
       document.getElementById('syncDueChequesBtn').addEventListener('click', async () => {
-        const unfunded = state.cheques.filter(c => c.status !== 'Cleared' && !c.funded);
-        if (!unfunded.length) {
-          showToast('All pending cheques are already marked Funded!');
+        const m = computeRcbcMetrics();
+        const targets = state.cheques.filter(c => {
+          if (c.status === 'Cleared') return false;
+          if (isRcbcBank(c.bank)) return m.coverageMap[c.id] && !m.coverageMap[c.id].covered;
+          return !c.funded;
+        });
+        if (!targets.length) {
+          showToast('All pending cheques are currently covered/funded!');
           return;
         }
         const btn = document.getElementById('syncDueChequesBtn');
         btn.disabled = true;
         btn.textContent = '⏳ Syncing...';
         try {
-          for (const ch of unfunded) {
+          for (const ch of targets) {
             await pushChequeToReminder(ch, true);
           }
-          showToast(`Added ${unfunded.length} unfunded cheque reminder${unfunded.length > 1 ? 's' : ''}!`, 'success');
+          showToast(`Added ${targets.length} unfunded cheque reminder${targets.length > 1 ? 's' : ''}!`, 'success');
         } finally {
           btn.disabled = false;
           btn.textContent = '🔔 Push Unfunded to Tasks';
         }
-      });
-
-      document.getElementById('dashChequesList').addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-dash-cheque-fund]');
-        if (!btn) return;
-        const ch = state.cheques.find(c => c.id === btn.dataset.dashChequeFund);
-        if (!ch) return;
-        ch.funded = !ch.funded;
-        saveState();
-        renderChequeAlertBannerAndTab();
-        showToast(ch.funded ? `${ch.payee} marked Funded.` : `${ch.payee} marked Needs Funding.`);
       });
 
       document.getElementById('chequesList').addEventListener('change', (e) => {
@@ -2824,12 +3327,26 @@
           ch.status = 'Cleared';
           ch.funded = true;
           ch.dateCleared = TODAY_DATE;
+          // Automatically deduct from RCBC bank transactions when clearing an RCBC cheque
+          if (isRcbcBank(ch.bank) && !state.bankTransactions.some(t => t.chequeId === ch.id)) {
+            state.bankTransactions.push({
+              id: 'bt_ch_' + Date.now(),
+              chequeId: ch.id,
+              date: TODAY_DATE,
+              type: 'Cheque Cleared',
+              desc: `Cheque: ${ch.payee}${ch.number ? ' (#' + ch.number + ')' : ''}`,
+              amount: Number(ch.amount || 0),
+              notes: 'Auto-logged when cheque marked Cleared'
+            });
+          }
           saveState();
           renderChequeAlertBannerAndTab();
-          showToast(`${ch.payee} marked Cleared!`);
+          showToast(isRcbcBank(ch.bank) ? `${ch.payee} cleared & deducted from RCBC!` : `${ch.payee} marked Cleared!`, 'success');
         } else if (btn.dataset.action === 'unclear-cheque') {
           ch.status = 'Pending';
           ch.dateCleared = '';
+          // Revert auto-logged RCBC transaction if present
+          state.bankTransactions = state.bankTransactions.filter(t => t.chequeId !== ch.id);
           saveState();
           renderChequeAlertBannerAndTab();
           showToast(`${ch.payee} moved back to Pending.`);
@@ -2866,7 +3383,7 @@
         const ch = state.cheques.find(c => c.id === document.getElementById('ecId').value);
         if (!ch) return;
         ch.payee = document.getElementById('ecPayee').value.trim();
-        ch.bank = document.getElementById('ecBank').value.trim();
+        ch.bank = document.getElementById('ecBank').value.trim() || 'RCBC';
         ch.number = document.getElementById('ecNumber').value.trim();
         ch.dueDate = document.getElementById('ecDueDate').value || TODAY_DATE;
         ch.amount = Math.max(0, parseFloat(document.getElementById('ecAmount').value) || 0);
@@ -2883,6 +3400,7 @@
       document.getElementById('deleteChequeModalBtn').addEventListener('click', () => {
         const id = document.getElementById('ecId').value;
         state.cheques = state.cheques.filter(c => c.id !== id);
+        state.bankTransactions = state.bankTransactions.filter(t => t.chequeId !== id);
         saveState();
         closeChequeEditModal();
         renderChequeAlertBannerAndTab();
@@ -3018,7 +3536,11 @@
               dailyExpenses: Array.isArray(parsed.dailyExpenses) ? parsed.dailyExpenses : [],
               incomeLogs: Array.isArray(parsed.incomeLogs) ? parsed.incomeLogs : [],
               reminders: Array.isArray(parsed.reminders) ? parsed.reminders : JSON.parse(JSON.stringify(DEFAULT_REMINDERS)),
-              cheques: Array.isArray(parsed.cheques) ? parsed.cheques : []
+              cheques: Array.isArray(parsed.cheques) ? parsed.cheques : [],
+              bankAccount: parsed.bankAccount && typeof parsed.bankAccount === 'object'
+                ? parsed.bankAccount
+                : { name: 'RCBC', startingBalance: 0, asOfDate: TODAY_DATE },
+              bankTransactions: Array.isArray(parsed.bankTransactions) ? parsed.bankTransactions : []
             };
             saveState();
             renderAll();
