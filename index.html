@@ -5068,7 +5068,12 @@
         <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div><h2 class="text-2xl font-extrabold text-slate-900">Backup, Restore &amp; Cloud Sync</h2><p class="text-sm text-slate-500">Sync across devices via Google Apps Script Web App with real-time tombstone deletion.</p></div>
-            <span class="cloud-sync-badge"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openChangeAdminPasswordModal()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="key-round" class="w-4 h-4"></i> Change Admin Password
+              </button>
+              <span class="cloud-sync-badge"></span>
+            </div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
